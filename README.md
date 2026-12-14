@@ -207,7 +207,3 @@ and the software:
         note = {R package version 0.3.1},
         url = {https://hendersontrent.github.io/theftdlc/},
       }
-
-## License
-
-`theftdlc` is licensed under the [MIT License](LICENSE.md).

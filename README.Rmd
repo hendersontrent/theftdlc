@@ -144,7 +144,3 @@ and the software:
 citation("theft")
 citation("theftdlc")
 ```
-
-## License
-
-`theftdlc` is licensed under the [MIT License](LICENSE.md).
