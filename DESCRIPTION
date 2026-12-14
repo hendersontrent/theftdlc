@@ -4,9 +4,9 @@ Title: Analyse and Interpret Time Series Features
 Version: 0.3.1
 Date: 2026-12-14
 Authors@R: c(
-  person("Trent", "Henderson", email = "then6675@uni.sydney.edu.au", role = c("cre", "aut"))
+  person("Trent", "Henderson", email = "trent.henderson1@outlook.com", role = c("cre", "aut"))
   )
-Maintainer: Trent Henderson <then6675@uni.sydney.edu.au>
+Maintainer: Trent Henderson <trent.henderson1@outlook.com>
 Description: Provides a suite of functions for analysing, interpreting, and visualising
     time-series features calculated from different feature sets from the 'theft' package. 
     Implements statistical learning methodologies described in Henderson, T.,  
@@ -51,3 +51,4 @@ Suggests:
 VignetteBuilder: knitr
 URL: https://hendersontrent.github.io/theftdlc/
 Config/roxygen2/version: 8.1.1
+RoxygenNote: 7.3.3

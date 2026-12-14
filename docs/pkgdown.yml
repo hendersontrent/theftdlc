@@ -1,9 +1,9 @@
-pandoc: '3.10'
-pkgdown: 2.2.1
+pandoc: 3.6.3
+pkgdown: 2.2.0
 pkgdown_sha: ~
 articles:
   theftdlc: theftdlc.html
-last_built: 2026-12-14T02:16Z
+last_built: 2026-12-14T02:36Z
 urls:
   reference: https://hendersontrent.github.io/theftdlc/reference
   article: https://hendersontrent.github.io/theftdlc/articles

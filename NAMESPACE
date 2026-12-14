@@ -17,91 +17,71 @@ import(dplyr)
 import(ggplot2)
 import(theft)
 import(tibble)
-importFrom(MASS,
-  isoMDS,
-  sammon
-)
+importFrom(MASS,isoMDS)
+importFrom(MASS,sammon)
 importFrom(Rtsne,Rtsne)
-importFrom(broom,
-  augment,
-  tidy
-)
+importFrom(broom,augment)
+importFrom(broom,tidy)
 importFrom(correctR,resampled_ttest)
-importFrom(dplyr,
-  "%>%",
-  c_across,
-  distinct,
-  everything,
-  filter,
-  group_by,
-  inner_join,
-  mutate,
-  rowwise,
-  select,
-  ungroup
-)
+importFrom(dplyr,"%>%")
+importFrom(dplyr,c_across)
+importFrom(dplyr,distinct)
+importFrom(dplyr,everything)
+importFrom(dplyr,filter)
+importFrom(dplyr,group_by)
+importFrom(dplyr,inner_join)
+importFrom(dplyr,mutate)
+importFrom(dplyr,rowwise)
+importFrom(dplyr,select)
+importFrom(dplyr,ungroup)
 importFrom(e1071,svm)
 importFrom(furrr,future_map_dfr)
-importFrom(future,
-  multisession,
-  plan
-)
-importFrom(ggplot2,
-  aes,
-  element_blank,
-  geom_errorbar,
-  geom_point,
-  ggplot,
-  labs,
-  scale_colour_brewer,
-  theme,
-  theme_bw
-)
+importFrom(future,multisession)
+importFrom(future,plan)
+importFrom(ggplot2,aes)
+importFrom(ggplot2,element_blank)
+importFrom(ggplot2,geom_errorbar)
+importFrom(ggplot2,geom_point)
+importFrom(ggplot2,ggplot)
+importFrom(ggplot2,labs)
+importFrom(ggplot2,scale_colour_brewer)
+importFrom(ggplot2,theme)
+importFrom(ggplot2,theme_bw)
 importFrom(glmnet,cv.glmnet)
 importFrom(janitor,clean_names)
 importFrom(mclust,Mclust)
 importFrom(normaliseR,normalise)
-importFrom(purrr,
-  map,
-  map_dfr
-)
+importFrom(purrr,map)
+importFrom(purrr,map_dfr)
 importFrom(reshape2,melt)
-importFrom(rlang,
-  .data,
-  sym
-)
+importFrom(rlang,.data)
+importFrom(rlang,sym)
 importFrom(scales,rescale)
-importFrom(stats,
-  IQR,
-  cmdscale,
-  coef,
-  cor,
-  cor.test,
-  cutree,
-  dist,
-  hclust,
-  kmeans,
-  median,
-  na.omit,
-  p.adjust,
-  prcomp,
-  predict,
-  qt,
-  quantile,
-  reorder,
-  sd,
-  var
-)
-importFrom(tibble,
-  column_to_rownames,
-  rownames_to_column
-)
-importFrom(tidyr,
-  crossing,
-  drop_na,
-  gather,
-  pivot_longer,
-  pivot_wider,
-  unnest_wider
-)
+importFrom(stats,IQR)
+importFrom(stats,cmdscale)
+importFrom(stats,coef)
+importFrom(stats,cor)
+importFrom(stats,cor.test)
+importFrom(stats,cutree)
+importFrom(stats,dist)
+importFrom(stats,hclust)
+importFrom(stats,kmeans)
+importFrom(stats,median)
+importFrom(stats,na.omit)
+importFrom(stats,p.adjust)
+importFrom(stats,prcomp)
+importFrom(stats,predict)
+importFrom(stats,qt)
+importFrom(stats,quantile)
+importFrom(stats,reorder)
+importFrom(stats,sd)
+importFrom(stats,var)
+importFrom(tibble,column_to_rownames)
+importFrom(tibble,rownames_to_column)
+importFrom(tidyr,crossing)
+importFrom(tidyr,drop_na)
+importFrom(tidyr,gather)
+importFrom(tidyr,pivot_longer)
+importFrom(tidyr,pivot_wider)
+importFrom(tidyr,unnest_wider)
 importFrom(umap,umap)
