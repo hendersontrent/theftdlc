@@ -220,8 +220,3 @@ A BibTeX entry for LaTeX users is
     url = {https://hendersontrent.github.io/theftdlc/},
   }
 ```
-
-## License
-
-`theftdlc` is licensed under the [MIT
-License](https://hendersontrent.github.io/theftdlc/LICENSE.md).
