@@ -1,8 +1,8 @@
 Package: theftdlc
 Type: Package
 Title: Analyse and Interpret Time Series Features
-Version: 0.3.0
-Date: 2026-11-03
+Version: 0.3.1
+Date: 2026-12-14
 Authors@R: c(
   person("Trent", "Henderson", email = "then6675@uni.sydney.edu.au", role = c("cre", "aut"))
   )
@@ -48,6 +48,6 @@ Suggests:
     rmarkdown,
     pkgdown,
     testthat
-RoxygenNote: 7.3.3
 VignetteBuilder: knitr
 URL: https://hendersontrent.github.io/theftdlc/
+Config/roxygen2/version: 8.1.1

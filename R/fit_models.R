@@ -64,13 +64,27 @@ fit_models <- function(data, iter_data, row_id, is_null_run = FALSE, classifier)
   # Fit classifier, generate predictions, and calculate metrics
 
   mod <- classifier(formula = group ~ ., data = train)
-  cm <- t(as.matrix(table(stats::predict(mod, newdata = test), test$group))) # Rows are true classes, columns are predicted classes
+  # Use the same class levels for predictions and truth so the confusion matrix is square and its diagonal lines up
+
+  preds <- stats::predict(mod, newdata = test)
+  lvls <- union(levels(factor(test$group)), levels(factor(preds)))
+  cm <- t(as.matrix(table(factor(preds, levels = lvls), factor(test$group, levels = lvls)))) # Rows are true classes, columns are predicted classes
   acc <- sum(diag(cm)) / sum(cm)
-  precision <- diag(cm) / colSums(cm) # TP / (TP + FP)
-  recall <- diag(cm) / rowSums(cm) # TP / (TP + FN)
-  mean_precision <- mean(precision, na.rm = TRUE)
-  mean_recall <- mean(recall, na.rm = TRUE)
-  mean_f1_score <- mean(2 * (precision * recall) / (precision + recall), na.rm = TRUE)
+
+  # Undefined per-class values (0 / 0) count as 0 rather than being dropped from the macro average,
+  # so a class that is never predicted, or never predicted correctly, pulls the average down.
+  # Classes absent from both the test set and the predictions are left out
+
+  tp <- diag(cm)
+  n_true <- rowSums(cm)
+  n_pred <- colSums(cm)
+  present <- n_true > 0 | n_pred > 0
+  precision <- ifelse(n_pred > 0, tp / n_pred, 0) # TP / (TP + FP)
+  recall <- ifelse(n_true > 0, tp / n_true, 0) # TP / (TP + FN)
+  f1 <- ifelse(precision + recall > 0, 2 * (precision * recall) / (precision + recall), 0)
+  mean_precision <- mean(precision[present])
+  mean_recall <- mean(recall[present])
+  mean_f1_score <- mean(f1[present])
 
   results <- data.frame(model_type = ifelse(is_null_run, "Null", "Main"),
                         resample = iter_filt$seed,

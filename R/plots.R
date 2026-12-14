@@ -519,17 +519,56 @@ plot.interval_calculations <- function(x, ...){
 
   stopifnot(inherits(x, "interval_calculations") == TRUE)
 
+  # interval() summarises either feature sets (by_set = TRUE) or individual features (by_set = FALSE),
+  # around the mean (type = "sd" or "se") or the median (type = "quantile")
+
+  if("feature_set" %in% colnames(x)){
+    grouper <- "feature_set"
+    x_lab <- "Feature set"
+  } else{
+    grouper <- "names"
+    x_lab <- "Feature"
+  }
+
+  if(".mean" %in% colnames(x)){
+    centre <- ".mean"
+  } else{
+    centre <- ".median"
+  }
+
+  metric_labels <- c("accuracy" = "Classification accuracy", "precision" = "Mean precision",
+                     "recall" = "Mean recall", "f1" = "Mean F1 score")
+
+  metric <- attr(x, "metric")
+
+  if(!is.null(metric) && metric %in% names(metric_labels)){
+    y_lab <- metric_labels[[metric]]
+  } else{
+    y_lab <- "Classification performance"
+  }
+
   p <- x %>%
-    ggplot2::ggplot(ggplot2::aes(x = reorder(.data$feature_set, -.data$.mean), y = .data$.mean,
-                                 colour = .data$feature_set)) +
+    ggplot2::ggplot(ggplot2::aes(x = stats::reorder(.data[[grouper]], -.data[[centre]]), y = .data[[centre]])) +
     ggplot2::geom_errorbar(ggplot2::aes(ymin = .data$.lower, ymax = .data$.upper)) +
     ggplot2::geom_point(size = 5) +
-    ggplot2::labs(x = "Feature set",
-                  y = "Classification accuracy") +
-    ggplot2::scale_colour_brewer(palette = "Dark2") +
+    ggplot2::labs(x = x_lab,
+                  y = y_lab) +
     ggplot2::theme_bw() +
     ggplot2::theme(legend.position = "none",
                    panel.grid.minor = ggplot2::element_blank())
+
+  # The Dark2 palette has 8 colours; beyond that, points would be dropped, so leave them uncoloured
+
+  if(length(unique(x[[grouper]])) <= 8){
+    p <- p +
+      ggplot2::aes(colour = .data[[grouper]]) +
+      ggplot2::scale_colour_brewer(palette = "Dark2")
+  }
+
+  if(grouper == "names"){
+    p <- p +
+      ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 90, hjust = 1))
+  }
 
   print(p)
 }
