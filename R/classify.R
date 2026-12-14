@@ -6,7 +6,7 @@
 #' @importFrom e1071 svm
 #'
 #' @param data \code{feature_calculations} object containing the raw feature matrix produced by \code{theft::calculate_features}
-#' @param tt_labels \code{data.frame} containing data with two columns: an id column that aligns with the id column in \code{data} and a column for train-test designation of each id. Defaults to \code{NULL}. If \code{tt_labels = NULL}, labels will be created by constructing a new train-test split using `train_size`
+#' @param tt_labels \code{data.frame} containing data with two columns: an \code{id} column that aligns with the id column in \code{data} and a column for train-test designation of each id named \code{set_split} where entries are \code{"Train"} or \code{"Test"}. Defaults to \code{NULL}. If \code{tt_labels = NULL}, labels will be created by constructing a new train-test split using `train_size`
 #' @param classifier \code{function} specifying the classifier to fit. Should be a function with 2 arguments: \code{formula} and \code{data} containing a classifier compatible with R's \code{predict} functionality. Please note that \code{classify} z-scores data prior to modelling using the train set's information so disabling default scaling if your function uses it is recommended. Defaults to \code{NULL} which means the following linear SVM is fit: \code{classifier = function(formula, data){mod <- e1071::svm(formula, data = data, kernel = "linear", scale = FALSE, probability = TRUE)}}
 #' @param train_size \code{numeric} denoting the proportion of samples to use in the training set. Defaults to \code{0.75}
 #' @param n_resamples \code{integer} denoting the number of resamples to calculate. Defaults to \code{30}
@@ -40,7 +40,7 @@ classify <- function(data, tt_labels = NULL, classifier = NULL, train_size = 0.7
     stop("train_size should be a proportion between 0 and 1.")
   }
 
-  if(n_resamples < 0){
+  if(n_resamples < 1){
     stop("n_resamples must be an integer >= 1.")
   }
 
@@ -60,6 +60,14 @@ classify <- function(data, tt_labels = NULL, classifier = NULL, train_size = 0.7
     stopifnot(inherits(tt_labels, "data.frame") == TRUE)
     stopifnot(ncol(tt_labels) == 2)
     stopifnot("id" %in% colnames(tt_labels))
+
+    if(!"set_split" %in% colnames(tt_labels)){
+      stop("tt_labels must have a column named 'set_split' holding the train-test designation of each id ('Train' or 'Test').")
+    }
+
+    if(!all(tt_labels$set_split %in% c("Train", "Test"))){
+      stop("tt_labels$set_split must only contain the values 'Train' or 'Test'.")
+    }
   }
 
   # The seeds set below (and in filter_duplicates and resample_data) are restored to the
@@ -161,7 +169,7 @@ classify <- function(data, tt_labels = NULL, classifier = NULL, train_size = 0.7
 
     for (i in 1:nrow(group_counts)) {
       group_indices <- which(tmp$group == group_counts$group[i])
-      selected_indices <- c(selected_indices, sample(group_indices, min_group_samples[i]))
+      selected_indices <- c(selected_indices, group_indices[sample.int(length(group_indices), min_group_samples[i])]) # sample(x) on a single number k would draw from 1:k
     }
 
     train <- tmp[selected_indices, ] %>% dplyr::mutate(set_split = "Train")

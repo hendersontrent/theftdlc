@@ -36,7 +36,7 @@ tsfeature_classifier(
 \arguments{
 \item{data}{\code{feature_calculations} object containing the raw feature matrix produced by \code{theft::calculate_features}}
 
-\item{tt_labels}{\code{data.frame} containing data with two columns: an id column that aligns with the id column in \code{data} and a column for train-test designation of each id. Defaults to \code{NULL}. If \code{tt_labels = NULL}, labels will be created by constructing a new train-test split using `train_size`}
+\item{tt_labels}{\code{data.frame} containing data with two columns: an \code{id} column that aligns with the id column in \code{data} and a column for train-test designation of each id named \code{set_split} where entries are \code{"Train"} or \code{"Test"}. Defaults to \code{NULL}. If \code{tt_labels = NULL}, labels will be created by constructing a new train-test split using `train_size`}
 
 \item{classifier}{\code{function} specifying the classifier to fit. Should be a function with 2 arguments: \code{formula} and \code{data} containing a classifier compatible with R's \code{predict} functionality. Please note that \code{classify} z-scores data prior to modelling using the train set's information so disabling default scaling if your function uses it is recommended. Defaults to \code{NULL} which means the following linear SVM is fit: \code{classifier = function(formula, data){mod <- e1071::svm(formula, data = data, kernel = "linear", scale = FALSE, probability = TRUE)}}}
 

@@ -49,7 +49,7 @@ resample_data <- function(data, train_rows, test_rows, train_groups, test_groups
         dplyr::filter(.data$group == i) %>%
         dplyr::pull(.data$counter)
 
-      traindata <- data.frame(id = sample(feasible_ids, size = n)) %>%
+      traindata <- data.frame(id = feasible_ids[sample.int(length(feasible_ids), size = n)]) %>% # sample(x) on a single numeric id would draw from 1:id
         dplyr::mutate(set_split_new = "Train")
 
       testdata <- data.frame(id = feasible_ids[!feasible_ids %in% traindata$id]) %>%

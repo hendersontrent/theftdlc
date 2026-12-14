@@ -39,17 +39,20 @@ project <- function(data, norm_method = c("zScore", "Sigmoid", "RobustSigmoid", 
                     na_removal = c("feature","sample"), seed = 123, ...){
 
   stopifnot(inherits(data, "feature_calculations") == TRUE)
+
+  # Translate old argument values from {theft} before match.arg() would reject them
+
+  if(identical(low_dim_method, "t-SNE")){
+    low_dim_method <- "tSNE"
+  }
+
+  if(identical(norm_method, "z-score")){
+    norm_method <- "zScore"
+  }
+
   norm_method <- match.arg(norm_method)
   low_dim_method <- match.arg(low_dim_method)
   na_removal <- match.arg(na_removal)
-
-  if(low_dim_method == "t-SNE"){
-    low_dim_method <- "tSNE" # Old version from {theft}
-  }
-
-  if(norm_method == "z-score"){
-    norm_method <- "zScore" # Old version from {theft}
-  }
 
   #------------------- Normalise data -------------------
 
@@ -136,7 +139,10 @@ project <- function(data, norm_method = c("zScore", "Sigmoid", "RobustSigmoid", 
       MASS::isoMDS(k = 2, ...)
 
     projected <- fits$points %>%
-      tibble::as_tibble()
+      as.data.frame() %>%
+      tibble::rownames_to_column(var = "id") %>%
+      dplyr::rename(.fitted1 = 2,
+                    .fitted2 = 3)
 
     id_ref <- wide_data %>%
       tibble::rownames_to_column(var = "id") %>%
@@ -151,7 +157,10 @@ project <- function(data, norm_method = c("zScore", "Sigmoid", "RobustSigmoid", 
       MASS::sammon(k = 2, ...)
 
     projected <- fits$points %>%
-      tibble::as_tibble()
+      as.data.frame() %>%
+      tibble::rownames_to_column(var = "id") %>%
+      dplyr::rename(.fitted1 = 2,
+                    .fitted2 = 3)
 
     id_ref <- wide_data %>%
       tibble::rownames_to_column(var = "id") %>%
