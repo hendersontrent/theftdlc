@@ -8,7 +8,6 @@ output: rmarkdown::github_document
 
 <p align="center">
   <a href="https://doi.org/10.32614/RJ-2025-023"><img src="https://img.shields.io/badge/paper-The%20R%20Journal%20(2025)-informational" alt="Paper"/></a>
-  <a href="https://github.com/hendersontrent/theftdlc/blob/main/LICENSE.md"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"/></a>
   <a href="https://hendersontrent.github.io/theftdlc/"><img src="https://img.shields.io/badge/docs-pkgdown-blue" alt="Documentation"/></a>
   <br>
   <a href="https://cran.r-project.org/package=theftdlc"><img src="https://www.r-pkg.org/badges/version/theftdlc" alt="CRAN version"/></a>

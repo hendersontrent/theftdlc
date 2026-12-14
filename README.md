@@ -12,7 +12,6 @@
 <p align="center">
 
 <a href="https://doi.org/10.32614/RJ-2025-023"><img src="https://img.shields.io/badge/paper-The%20R%20Journal%20(2025)-informational" alt="Paper"/></a>
-<a href="https://github.com/hendersontrent/theftdlc/blob/main/LICENSE.md"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"/></a>
 <a href="https://hendersontrent.github.io/theftdlc/"><img src="https://img.shields.io/badge/docs-pkgdown-blue" alt="Documentation"/></a>
 <br>
 <a href="https://cran.r-project.org/package=theftdlc"><img src="https://www.r-pkg.org/badges/version/theftdlc" alt="CRAN version"/></a>
@@ -180,7 +179,7 @@ and the software:
     To cite package 'theft' in publications use:
 
       Henderson T (2026). _theft: Tools for Handling Extraction of Features
-      from Time Series_. R package version 0.9.1,
+      from Time Series_. R package version 0.9.2,
       <https://hendersontrent.github.io/theft/>.
 
     A BibTeX entry for LaTeX users is
@@ -189,14 +188,14 @@ and the software:
         title = {theft: Tools for Handling Extraction of Features from Time Series},
         author = {Trent Henderson},
         year = {2026},
-        note = {R package version 0.9.1},
+        note = {R package version 0.9.2},
         url = {https://hendersontrent.github.io/theft/},
       }
 
     To cite package 'theftdlc' in publications use:
 
       Henderson T (2026). _theftdlc: Analyse and Interpret Time Series
-      Features_. R package version 0.3.0,
+      Features_. R package version 0.3.1,
       <https://hendersontrent.github.io/theftdlc/>.
 
     A BibTeX entry for LaTeX users is
@@ -205,7 +204,7 @@ and the software:
         title = {theftdlc: Analyse and Interpret Time Series Features},
         author = {Trent Henderson},
         year = {2026},
-        note = {R package version 0.3.0},
+        note = {R package version 0.3.1},
         url = {https://hendersontrent.github.io/theftdlc/},
       }
 
