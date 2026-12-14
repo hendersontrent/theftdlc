@@ -45,11 +45,11 @@ tsfeature_classifier(
 
 - tt_labels:
 
-  `data.frame` containing data with two columns: an id column that
+  `data.frame` containing data with two columns: an `id` column that
   aligns with the id column in `data` and a column for train-test
-  designation of each id. Defaults to `NULL`. If `tt_labels = NULL`,
-  labels will be created by constructing a new train-test split using
-  \`train_size\`
+  designation of each id named `set_split` where entries are `"Train"`
+  or `"Test"`. Defaults to `NULL`. If `tt_labels = NULL`, labels will be
+  created by constructing a new train-test split using \`train_size\`
 
 - classifier:
 
