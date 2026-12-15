@@ -7,7 +7,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/hendersontrent/theftdlc/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/hendersontrent/theftdlc/blob/v0.3.1/DESCRIPTION)
 
 Henderson T (2026). *theftdlc: Analyse and Interpret Time Series
 Features*. R package version 0.3.1,
