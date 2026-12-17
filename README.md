@@ -135,12 +135,12 @@ calculate_features(data = theft::simData,
   head()
 ```
 
-               hypothesis feature_set   metric  set_mean  null_mean t_statistic
-    1    User != own null        User accuracy 0.5466667 0.09333333    5.446944
-    2 catch22 != own null     catch22 accuracy 0.7066667 0.15555556   10.381508
+               hypothesis feature_set   metric  set_mean null_mean t_statistic
+    1    User == own null        User accuracy 0.7750000 0.2250000    14.00987
+    2 catch22 == own null     catch22 accuracy 0.8083333 0.1791667    11.51669
            p.value
-    1 0.0027588119
-    2 0.0002430423
+    1 7.529666e-05
+    2 1.622898e-04
 
 `classify()` and `compare_features()` come from `theftdlc`.
 
@@ -195,7 +195,7 @@ and the software:
     To cite package 'theftdlc' in publications use:
 
       Henderson T (2026). _theftdlc: Analyse and Interpret Time Series
-      Features_. R package version 0.3.1,
+      Features_. R package version 0.4.0,
       <https://hendersontrent.github.io/theftdlc/>.
 
     A BibTeX entry for LaTeX users is
@@ -204,6 +204,6 @@ and the software:
         title = {theftdlc: Analyse and Interpret Time Series Features},
         author = {Trent Henderson},
         year = {2026},
-        note = {R package version 0.3.1},
+        note = {R package version 0.4.0},
         url = {https://hendersontrent.github.io/theftdlc/},
       }

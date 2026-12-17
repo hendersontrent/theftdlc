@@ -27,7 +27,7 @@ compare_features(
 \item{n_workers}{\code{integer} denoting the number of parallel processes to use. Defaults to \code{1} for serial processing}
 }
 \value{
-\code{data.frame} containing the results
+\code{data.frame} containing the results. The \code{hypothesis} column states the null hypothesis that each p-value is for. The alternative is that performance is better than the null models if \code{hypothesis = "null"} (one-sided), or that performance differs if \code{hypothesis = "pairwise"} (two-sided). The test statistic and p-value are \code{NA} if the difference in performance is the same non-zero value in every resample, as the test is undefined without any variance
 }
 \description{
 Conduct statistical testing on time-series feature classification performance to identify top features or compare entire sets

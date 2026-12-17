@@ -19,9 +19,10 @@ make_title <- function(x){
 #' @param data \code{list} object containing the classification outputs produce by \code{tsfeature_classifier}
 #' @param metric \code{character} denoting the classification performance metric to calculate intervals for. Can be one of \code{"accuracy"}, \code{"precision"}, \code{"recall"}, \code{"f1"}. Defaults to \code{"accuracy"}
 #' @param by_set \code{Boolean} specifying whether to compute intervals for each feature set. Defaults to \code{TRUE}. If \code{FALSE}, the function will instead calculate intervals for each feature
-#' @param type \code{character} denoting whether to calculate a +/- SD interval with \code{"sd"}, confidence interval based off the t-distribution with \code{"se"}, or based on a quantile with \code{"quantile"}. Defaults to \code{"sd"}
+#' @param type \code{character} denoting whether to calculate a +/- SD interval with \code{"sd"}, confidence interval based off the t-distribution with \code{"se"} (using the same correction for overlap between resamples as \code{compare_features}), or based on a quantile with \code{"quantile"}. Defaults to \code{"sd"}
 #' @param interval \code{numeric} scalar denoting the width of the interval to calculate. Defaults to \code{1} if \code{type = "sd"} to produce a +/- 1 SD interval. Defaults to \code{0.95} if \code{type = "se"} or \code{type = "quantile"} for a 95 per cent interval
 #' @param model_type \code{character} denoting whether to calculate intervals for main models with \code{"main"} or null models with \code{"null"} if the \code{use_null} argument when using \code{tsfeature_classifier} was \code{use_null = TRUE}. Defaults to \code{"main"}
+#' @references Nadeau, C., and Bengio, Y. Inference for the Generalization Error. Machine Learning 52, (2003).
 #' @return \code{interval_calculations} object which is a data frame containing the results
 #' @author Trent Henderson
 #' @export
@@ -128,10 +129,15 @@ interval <- function(data, metric = c("accuracy", "precision", "recall", "f1"),
 
     n_samps <- max(data$ClassificationResults$resample)
 
+    # Resamples share most of their data, so they are not independent and SD / sqrt(n) is too small.
+    # Use the Nadeau and Bengio (2003) correction, which is also what the resampled t-test in compare_features uses
+
+    se_scale <- sqrt(1 / n_samps + data$TrainTestSizes[[2]] / data$TrainTestSizes[[1]])
+
     intervals <- intervals %>%
       dplyr::filter(model_type == model_type_str) %>%
       dplyr::reframe(.mean = mean(.data$values),
-                     interval_width = stats::qt((1 + interval) / 2, (n_samps - 1)) * stats::sd(.data$values) / sqrt(n_samps),
+                     interval_width = stats::qt((1 + interval) / 2, (n_samps - 1)) * stats::sd(.data$values) * se_scale,
                      .lower = .data$.mean - .data$interval_width,
                      .upper = .data$.mean + .data$interval_width,
                      .by = !!rlang::sym(grouper)) %>%

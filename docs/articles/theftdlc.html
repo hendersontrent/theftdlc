@@ -12,8 +12,8 @@
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
+<link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Introduction to theftdlc">
 </head>
@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">theftdlc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,7 @@
       <ul class="navbar-nav me-auto">
 <li class="active nav-item"><a class="nav-link" href="../articles/theftdlc.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -58,7 +59,7 @@
                         <h4 data-toc-skip class="author">Trent
 Henderson</h4>
             
-            <h4 data-toc-skip class="date">2026-12-15</h4>
+            <h4 data-toc-skip class="date">2026-12-17</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/hendersontrent/theftdlc/blob/HEAD/vignettes/theftdlc.Rmd" class="external-link"><code>vignettes/theftdlc.Rmd</code></a></small>
       <div class="d-none name"><code>theftdlc.Rmd</code></div>
@@ -298,7 +299,7 @@ rescaling/normalising method to apply. Can be one of
 </li>
 <li>
 <code>unit_int</code>—Boolean whether to rescale into unit interval
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,1]</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,1]</annotation></semantics></math>
 after applying normalisation method. Defaults to <code>FALSE</code>
 </li>
 <li>
@@ -314,8 +315,8 @@ embedding method to use. Can be one of <code>"PCA"</code> or
 <code>"feature"</code> or <code>"sample"</code>. <code>"feature"</code>
 removes all features that produced any <code>NAs</code> in any sample,
 keeping the number of samples the same. <code>"sample"</code> omits all
-samples that produced at least one <code>NA</code>. Defaults to
-<code>"feature"</code>
+samples that produced at least one <code>NA</code>. Infinite values are
+treated as <code>NAs</code>. Defaults to <code>"feature"</code>
 </li>
 <li>
 <code>seed</code>—integer to fix R’s random number generator to
@@ -417,24 +418,26 @@ containing the raw feature matrix produced by
 two columns: an <code>id</code> column whose values that aligns with the
 id column in <code>data</code> and a column for train-test designation
 of each id named <code>set_split</code> where entries are
-<code>"Train"</code> or <code>"Test"</code>. Defaults to
-<code>NULL</code>. If <code>tt_labels = NULL</code>, labels will be
-created by constructing a new train-test split using
-<code>train_size</code>
+<code>"Train"</code> or <code>"Test"</code>. Every class must have at
+least one <code>"Train"</code> entry. Defaults to <code>NULL</code>. If
+<code>tt_labels = NULL</code>, labels will be created by constructing a
+new train-test split using <code>train_size</code>
 </li>
 <li>
 <code>classifier</code>—<code>function</code> specifying the
 classifier to fit. Should be a function with 2 arguments:
-<code>formula</code> and <code>data</code>. Please note that
-<code>classify</code> z-scores data prior to modelling using the train
-set’s information so disabling default scaling if your function uses it
-is recommended. Defaults to <code>NULL</code> which means the following
-linear SVM is fit:
-<code>classifier = function(formula, data){mod &lt;- e1071::svm(formula, data = data, kernel = "linear", scale = FALSE, probability = TRUE)}</code>
+<code>formula</code> and <code>data</code> that returns a fitted model.
+Please note that <code>classify</code> z-scores data prior to modelling
+using the train set’s information so disabling default scaling if your
+function uses it is recommended. Defaults to <code>NULL</code> which
+means the following linear SVM is fit:
+<code>classifier = function(formula, data){e1071::svm(formula, data = data, kernel = "linear", scale = FALSE, probability = FALSE, fitted = FALSE)}</code>
 </li>
 <li>
 <code>train_size</code>—Numeric value denoting the proportion of
-samples to use in the training set. Defaults to <code>0.75</code>
+samples to use in the training set. The split is stratified, so this
+proportion is applied to each class. Only used if
+<code>tt_labels = NULL</code>. Defaults to <code>0.75</code>
 </li>
 <li>
 <code>n_resamples</code>—Integer denoting the number of resamples to
@@ -464,12 +467,21 @@ if <code>by_set = TRUE</code>. Defaults to <code>FALSE</code>
 </li>
 <li>
 <code>n_workers</code>—integer denoting the number of parallel
-processes to use. Likely only beneficial for smaller datasets. Defaults
-to <code>1</code> for serial processing</li>
+processes to use. Likely only beneficial when the classifier is slow to
+fit, as there is a cost to starting each process and sending it the
+data. Defaults to <code>1</code> for serial processing</li>
 <li>
 <code>seed</code>—Integer to fix R’s random number generator to
 ensure reproducibility. Defaults to <code>123</code>
 </li>
+<li>
+<code>predictor</code>—<code>function</code> specifying how to get
+class labels from a fitted classifier. Should be a function with 2
+arguments: the model returned by <code>classifier</code> and a
+<code>data.frame</code> of test set features. Only needed for
+classifiers where <code>predict</code> returns something other than
+class labels, such as probabilities. Defaults to <code>NULL</code> which
+means <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">stats::predict</a></code> is used</li>
 </ul>
 <p>Since we are interested in individual features in this section, we
 will calculate both main and null results for each feature using just
@@ -482,14 +494,10 @@ more!) with the default linear SVM:</p>
 <span>                                use_null <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p>To show you how simple it is to specify a different classifier, we
 can instead maybe use a radial basis function SVM (though you are
-absolutely not limited to just <code>e1071</code> models! You can use
-anything that can be used with R’s <code>predict</code> generic as
-<code>classify</code> internally constructs confusion matrices from
-model predictions):</p>
+absolutely not limited to just <code>e1071</code> models!):</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">myclassifier</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">formula</span>, <span class="va">data</span><span class="op">)</span><span class="op">{</span></span>
-<span>  <span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu">e1071</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/e1071/man/svm.html" class="external-link">svm</a></span><span class="op">(</span><span class="va">formula</span>, data <span class="op">=</span> <span class="va">data</span>, kernel <span class="op">=</span> <span class="st">"radial"</span>, scale <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>                    probability <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>  <span class="fu">e1071</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/e1071/man/svm.html" class="external-link">svm</a></span><span class="op">(</span><span class="va">formula</span>, data <span class="op">=</span> <span class="va">data</span>, kernel <span class="op">=</span> <span class="st">"radial"</span>, scale <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">feature_classifiers_radial</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/classify.html">classify</a></span><span class="op">(</span><span class="va">feature_matrix</span>,</span>
@@ -497,6 +505,28 @@ model predictions):</p>
 <span>                                       by_set <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>                                       n_resamples <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>                                       use_null <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p><code>classify</code> internally constructs confusion matrices from
+model predictions, so it needs one class label for each time series in
+the test set. Many models return exactly that from <code>predict</code>,
+in which case <code>classifier</code> is all you need. Others return
+something else, such as probabilities or a list. For these, use the
+<code>predictor</code> argument to specify how to get the class labels.
+For example, <code>predict</code> returns a list for linear discriminant
+analysis models fit using <code><a href="https://rdrr.io/pkg/MASS/man/lda.html" class="external-link">MASS::lda</a></code>, with the class labels
+in an element called <code>class</code>:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">feature_classifiers_lda</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/classify.html">classify</a></span><span class="op">(</span><span class="va">feature_matrix</span>,</span>
+<span>                                    classifier <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">formula</span>, <span class="va">data</span><span class="op">)</span><span class="op">{</span><span class="fu">MASS</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/MASS/man/lda.html" class="external-link">lda</a></span><span class="op">(</span><span class="va">formula</span>, data <span class="op">=</span> <span class="va">data</span><span class="op">)</span><span class="op">}</span>,</span>
+<span>                                    predictor <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">model</span>, <span class="va">newdata</span><span class="op">)</span><span class="op">{</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">model</span>, <span class="va">newdata</span><span class="op">)</span><span class="op">$</span><span class="va">class</span><span class="op">}</span>,</span>
+<span>                                    by_set <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>                                    n_resamples <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>                                    use_null <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>If the predictions are not class labels, <code>classify</code> will
+stop with an error rather than return misleading results.</p>
+<p>Note that <code>classify</code> can only use features that have a
+value for every time series. Features with any missing or infinite
+values are removed with a warning, and features that are constant in the
+train or test set of any resample are removed with a message.</p>
 <p>While have raw classification results is useful, we often also would
 like to statistical evaluate some facet of it. <code>theftdlc</code>
 includes the function <code>compare_features</code> for doing this.
@@ -542,76 +572,69 @@ processes to use. Defaults to <code>1</code> for serial processing</li>
 individual feature performs relative to its empirical null distribution
 (noting that we are using the defaults for the other arguments for code
 cleanliness):</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">feature_vs_null</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_features.html">compare_features</a></span><span class="op">(</span><span class="va">feature_classifiers</span>,</span>
 <span>                                    by_set <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>                                    hypothesis <span class="op">=</span> <span class="st">"null"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">feature_vs_null</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                                                    hypothesis</span></span>
-<span><span class="co">#&gt; 1    catch22_CO_Embed2_Dist_tau_d_expfit_meandiff != own null</span></span>
-<span><span class="co">#&gt; 2 catch22_CO_FirstCrossing_acf_1e_pointOfCrossing != own null</span></span>
-<span><span class="co">#&gt; 3                          catch22_CO_FirstMin_ac != own null</span></span>
-<span><span class="co">#&gt; 4          catch22_CO_HistogramAMI_even_5bin_ami2 != own null</span></span>
-<span><span class="co">#&gt; 5                           catch22_CO_trev_1_num != own null</span></span>
-<span><span class="co">#&gt; 6                     catch22_DN_HistogramMode_10 != own null</span></span>
-<span><span class="co">#&gt;                                             names</span></span>
-<span><span class="co">#&gt; 1    catch22_CO_Embed2_Dist_tau_d_expfit_meandiff</span></span>
-<span><span class="co">#&gt; 2 catch22_CO_FirstCrossing_acf_1e_pointOfCrossing</span></span>
-<span><span class="co">#&gt; 3                          catch22_CO_FirstMin_ac</span></span>
-<span><span class="co">#&gt; 4          catch22_CO_HistogramAMI_even_5bin_ami2</span></span>
-<span><span class="co">#&gt; 5                           catch22_CO_trev_1_num</span></span>
-<span><span class="co">#&gt; 6                     catch22_DN_HistogramMode_10</span></span>
-<span><span class="co">#&gt;                            original_names feature_set   metric feature_mean</span></span>
-<span><span class="co">#&gt; 1    CO_Embed2_Dist_tau_d_expfit_meandiff     catch22 accuracy    0.5155556</span></span>
-<span><span class="co">#&gt; 2 CO_FirstCrossing_acf_1e_pointOfCrossing     catch22 accuracy    0.3555556</span></span>
-<span><span class="co">#&gt; 3                          CO_FirstMin_ac     catch22 accuracy    0.3022222</span></span>
-<span><span class="co">#&gt; 4          CO_HistogramAMI_even_5bin_ami2     catch22 accuracy    0.3422222</span></span>
-<span><span class="co">#&gt; 5                           CO_trev_1_num     catch22 accuracy    0.1377778</span></span>
-<span><span class="co">#&gt; 6                     DN_HistogramMode_10     catch22 accuracy    0.0800000</span></span>
-<span><span class="co">#&gt;    null_mean t_statistic      p.value</span></span>
-<span><span class="co">#&gt; 1 0.06666667   9.6592872 0.0003213139</span></span>
-<span><span class="co">#&gt; 2 0.06222222          NA           NA</span></span>
-<span><span class="co">#&gt; 3 0.11111111   2.8312358 0.0236428741</span></span>
-<span><span class="co">#&gt; 4 0.07555556   4.6475800 0.0048394758</span></span>
-<span><span class="co">#&gt; 5 0.07555556   2.5849213 0.0305048810</span></span>
-<span><span class="co">#&gt; 6 0.10222222  -0.5838742 0.7046773504</span></span></code></pre></div>
+<span><span class="co">#&gt;                                                 hypothesis</span></span>
+<span><span class="co">#&gt; 1 catch22_CO_Embed2_Dist_tau_d_expfit_meandiff == own null</span></span>
+<span><span class="co">#&gt; 2                            catch22_CO_f1ecac == own null</span></span>
+<span><span class="co">#&gt; 3                       catch22_CO_FirstMin_ac == own null</span></span>
+<span><span class="co">#&gt; 4             catch22_CO_HistogramAMI_even_2_5 == own null</span></span>
+<span><span class="co">#&gt; 5                        catch22_CO_trev_1_num == own null</span></span>
+<span><span class="co">#&gt; 6                  catch22_DN_HistogramMode_10 == own null</span></span>
+<span><span class="co">#&gt;                                          names</span></span>
+<span><span class="co">#&gt; 1 catch22_CO_Embed2_Dist_tau_d_expfit_meandiff</span></span>
+<span><span class="co">#&gt; 2                            catch22_CO_f1ecac</span></span>
+<span><span class="co">#&gt; 3                       catch22_CO_FirstMin_ac</span></span>
+<span><span class="co">#&gt; 4             catch22_CO_HistogramAMI_even_2_5</span></span>
+<span><span class="co">#&gt; 5                        catch22_CO_trev_1_num</span></span>
+<span><span class="co">#&gt; 6                  catch22_DN_HistogramMode_10</span></span>
+<span><span class="co">#&gt;                         original_names feature_set   metric feature_mean</span></span>
+<span><span class="co">#&gt; 1 CO_Embed2_Dist_tau_d_expfit_meandiff     catch22 accuracy    0.5208333</span></span>
+<span><span class="co">#&gt; 2                            CO_f1ecac     catch22 accuracy    0.5375000</span></span>
+<span><span class="co">#&gt; 3                       CO_FirstMin_ac     catch22 accuracy    0.5166667</span></span>
+<span><span class="co">#&gt; 4             CO_HistogramAMI_even_2_5     catch22 accuracy    0.4458333</span></span>
+<span><span class="co">#&gt; 5                        CO_trev_1_num     catch22 accuracy    0.2458333</span></span>
+<span><span class="co">#&gt; 6                  DN_HistogramMode_10     catch22 accuracy    0.1708333</span></span>
+<span><span class="co">#&gt;   null_mean t_statistic     p.value</span></span>
+<span><span class="co">#&gt; 1 0.1458333   3.8148236 0.009430933</span></span>
+<span><span class="co">#&gt; 2 0.1458333   4.3790960 0.005941647</span></span>
+<span><span class="co">#&gt; 3 0.1916667   4.5023090 0.005401718</span></span>
+<span><span class="co">#&gt; 4 0.1625000   2.5799777 0.030664438</span></span>
+<span><span class="co">#&gt; 5 0.1416667   2.0080483 0.057527403</span></span>
+<span><span class="co">#&gt; 6 0.1541667   0.4915204 0.324404423</span></span></code></pre></div>
 <p>Or to conduct pairwise comparisons between individual features:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pairwise_features</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_features.html">compare_features</a></span><span class="op">(</span><span class="va">feature_classifiers</span>,</span>
 <span>                                      by_set <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>                                      hypothesis <span class="op">=</span> <span class="st">"pairwise"</span>,</span>
 <span>                                      p_adj <span class="op">=</span> <span class="st">"holm"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">pairwise_features</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                                                                                        hypothesis</span></span>
-<span><span class="co">#&gt; 1 catch22_CO_Embed2_Dist_tau_d_expfit_meandiff != catch22_CO_FirstCrossing_acf_1e_pointOfCrossing</span></span>
-<span><span class="co">#&gt; 2                          catch22_CO_Embed2_Dist_tau_d_expfit_meandiff != catch22_CO_FirstMin_ac</span></span>
-<span><span class="co">#&gt; 3          catch22_CO_Embed2_Dist_tau_d_expfit_meandiff != catch22_CO_HistogramAMI_even_5bin_ami2</span></span>
-<span><span class="co">#&gt; 4                           catch22_CO_Embed2_Dist_tau_d_expfit_meandiff != catch22_CO_trev_1_num</span></span>
-<span><span class="co">#&gt; 5                     catch22_CO_Embed2_Dist_tau_d_expfit_meandiff != catch22_DN_HistogramMode_10</span></span>
-<span><span class="co">#&gt; 6                      catch22_CO_Embed2_Dist_tau_d_expfit_meandiff != catch22_DN_HistogramMode_5</span></span>
-<span><span class="co">#&gt;                                        names_a</span></span>
-<span><span class="co">#&gt; 1 catch22_CO_Embed2_Dist_tau_d_expfit_meandiff</span></span>
-<span><span class="co">#&gt; 2 catch22_CO_Embed2_Dist_tau_d_expfit_meandiff</span></span>
-<span><span class="co">#&gt; 3 catch22_CO_Embed2_Dist_tau_d_expfit_meandiff</span></span>
-<span><span class="co">#&gt; 4 catch22_CO_Embed2_Dist_tau_d_expfit_meandiff</span></span>
-<span><span class="co">#&gt; 5 catch22_CO_Embed2_Dist_tau_d_expfit_meandiff</span></span>
-<span><span class="co">#&gt; 6 catch22_CO_Embed2_Dist_tau_d_expfit_meandiff</span></span>
-<span><span class="co">#&gt;                                           names_b   metric names_a_mean</span></span>
-<span><span class="co">#&gt; 1 catch22_CO_FirstCrossing_acf_1e_pointOfCrossing accuracy    0.5155556</span></span>
-<span><span class="co">#&gt; 2                          catch22_CO_FirstMin_ac accuracy    0.5155556</span></span>
-<span><span class="co">#&gt; 3          catch22_CO_HistogramAMI_even_5bin_ami2 accuracy    0.5155556</span></span>
-<span><span class="co">#&gt; 4                           catch22_CO_trev_1_num accuracy    0.5155556</span></span>
-<span><span class="co">#&gt; 5                     catch22_DN_HistogramMode_10 accuracy    0.5155556</span></span>
-<span><span class="co">#&gt; 6                      catch22_DN_HistogramMode_5 accuracy    0.5155556</span></span>
-<span><span class="co">#&gt;   names_b_mean t_statistic      p.value p_value_adj</span></span>
-<span><span class="co">#&gt; 1    0.3555556          NA           NA          NA</span></span>
-<span><span class="co">#&gt; 2    0.3022222    5.458306 0.0054763591   0.6626395</span></span>
-<span><span class="co">#&gt; 3    0.3422222    8.191638 0.0012097829   0.1887261</span></span>
-<span><span class="co">#&gt; 4    0.1377778    9.130465 0.0007984061   0.1349306</span></span>
-<span><span class="co">#&gt; 5    0.0800000    8.800660 0.0009196092   0.1517355</span></span>
-<span><span class="co">#&gt; 6    0.1022222    6.308408 0.0032285552   0.4358550</span></span></code></pre></div>
+<span><span class="co">#&gt;                                                                         hypothesis</span></span>
+<span><span class="co">#&gt; 1                catch22_CO_Embed2_Dist_tau_d_expfit_meandiff == catch22_CO_f1ecac</span></span>
+<span><span class="co">#&gt; 2           catch22_CO_Embed2_Dist_tau_d_expfit_meandiff == catch22_CO_FirstMin_ac</span></span>
+<span><span class="co">#&gt; 3 catch22_CO_Embed2_Dist_tau_d_expfit_meandiff == catch22_CO_HistogramAMI_even_2_5</span></span>
+<span><span class="co">#&gt; 4            catch22_CO_Embed2_Dist_tau_d_expfit_meandiff == catch22_CO_trev_1_num</span></span>
+<span><span class="co">#&gt; 5      catch22_CO_Embed2_Dist_tau_d_expfit_meandiff == catch22_DN_HistogramMode_10</span></span>
+<span><span class="co">#&gt; 6       catch22_CO_Embed2_Dist_tau_d_expfit_meandiff == catch22_DN_HistogramMode_5</span></span>
+<span><span class="co">#&gt;                                        names_a                          names_b</span></span>
+<span><span class="co">#&gt; 1 catch22_CO_Embed2_Dist_tau_d_expfit_meandiff                catch22_CO_f1ecac</span></span>
+<span><span class="co">#&gt; 2 catch22_CO_Embed2_Dist_tau_d_expfit_meandiff           catch22_CO_FirstMin_ac</span></span>
+<span><span class="co">#&gt; 3 catch22_CO_Embed2_Dist_tau_d_expfit_meandiff catch22_CO_HistogramAMI_even_2_5</span></span>
+<span><span class="co">#&gt; 4 catch22_CO_Embed2_Dist_tau_d_expfit_meandiff            catch22_CO_trev_1_num</span></span>
+<span><span class="co">#&gt; 5 catch22_CO_Embed2_Dist_tau_d_expfit_meandiff      catch22_DN_HistogramMode_10</span></span>
+<span><span class="co">#&gt; 6 catch22_CO_Embed2_Dist_tau_d_expfit_meandiff       catch22_DN_HistogramMode_5</span></span>
+<span><span class="co">#&gt;     metric names_a_mean names_b_mean t_statistic     p.value p_value_adj</span></span>
+<span><span class="co">#&gt; 1 accuracy    0.5208333    0.5375000 -0.64849794 0.552011972   1.0000000</span></span>
+<span><span class="co">#&gt; 2 accuracy    0.5208333    0.5166667  0.08144016 0.939004134   1.0000000</span></span>
+<span><span class="co">#&gt; 3 accuracy    0.5208333    0.4458333  2.08288390 0.105677588   1.0000000</span></span>
+<span><span class="co">#&gt; 4 accuracy    0.5208333    0.2458333  5.96094072 0.003976547   0.6601068</span></span>
+<span><span class="co">#&gt; 5 accuracy    0.5208333    0.1708333  5.93834749 0.004032202   0.6653133</span></span>
+<span><span class="co">#&gt; 6 accuracy    0.5208333    0.1916667  4.23456797 0.013321277   1.0000000</span></span></code></pre></div>
 <p><em>NOTE: Although it was not used in this vignette for simplicity,
 it is strongly recommended to use parallel processing in</em>
 <code>compare_features</code> <em>by setting</em> <code>n_workers</code>
@@ -624,7 +647,7 @@ in <code>catch22</code> for this toy problem. We are just simply
 filtering the original full feature data and making use of the
 <code>plot</code> generic defined for objects of class
 <code>feature_calculations</code>:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">top_10</span> <span class="op">&lt;-</span> <span class="va">feature_vs_null</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_min</a></span><span class="op">(</span><span class="va">p.value</span>, n <span class="op">=</span> <span class="fl">10</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">feature_set</span>, <span class="va">original_names</span>, <span class="va">p.value</span><span class="op">)</span><span class="op">)</span></span>
@@ -634,14 +657,14 @@ filtering the original full feature data and making use of the
 <span></span>
 <span><span class="va">feature_matrix_filt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/structure.html" class="external-link">structure</a></span><span class="op">(</span><span class="va">feature_matrix_filt</span>, class <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"feature_calculations"</span>, <span class="st">"data.frame"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">feature_matrix_filt</span>, type <span class="op">=</span> <span class="st">"cor"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="theftdlc_files/figure-html/unnamed-chunk-18-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
+<p><img src="theftdlc_files/figure-html/unnamed-chunk-19-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
 <p>We can also easily draw a violin plot of the top 10 features to
 visualise the distributions by group:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">feature_matrix_filt</span>,</span>
 <span>     type <span class="op">=</span> <span class="st">"violin"</span>,</span>
 <span>     feature_names <span class="op">=</span> <span class="va">top_10</span><span class="op">$</span><span class="va">original_names</span><span class="op">)</span></span></code></pre></div>
-<p><img src="theftdlc_files/figure-html/unnamed-chunk-19-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
+<p><img src="theftdlc_files/figure-html/unnamed-chunk-20-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
 <p><code>theftdlc</code> also contains a function <code>interval</code>
 for summarising the results of <code>classify</code>.
 <code>interval</code> returns an object of class
@@ -670,8 +693,10 @@ each feature</li>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>±</mi><annotation encoding="application/x-tex">\pm</annotation></semantics></math>
 SD interval with <code>"sd"</code>, confidence interval based off the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>-distribution
-with <code>"se"</code>, or based on a quantile with
-<code>"quantile"</code>. Defaults to <code>"sd"</code>
+with <code>"se"</code> (which corrects for the overlap between resamples
+in the same way as <code>compare_features</code>), or based on a
+quantile with <code>"quantile"</code>. Defaults to
+<code>"sd"</code>
 </li>
 <li>
 <code>interval</code>—numeric scalar denoting the width of the
@@ -696,54 +721,54 @@ different summaries for us. For example, we might wish to compute the
 SD interval for each feature’s main model classification accuracy values
 (note that the defaults for the function do this for us, so we only need
 to set <code>by_set = FALSE</code> manually):</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/interval.html">interval</a></span><span class="op">(</span><span class="va">feature_classifiers</span>, by_set <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                                                   names      .mean     .lower</span></span>
-<span><span class="co">#&gt; 1          catch22_CO_Embed2_Dist_tau_d_expfit_meandiff 0.51555556 0.47281026</span></span>
-<span><span class="co">#&gt; 2       catch22_CO_FirstCrossing_acf_1e_pointOfCrossing 0.35555556 0.35555556</span></span>
-<span><span class="co">#&gt; 3                                catch22_CO_FirstMin_ac 0.30222222 0.26185355</span></span>
-<span><span class="co">#&gt; 4                catch22_CO_HistogramAMI_even_5bin_ami2 0.34222222 0.31688499</span></span>
-<span><span class="co">#&gt; 5                                 catch22_CO_trev_1_num 0.13777778 0.11343455</span></span>
-<span><span class="co">#&gt; 6                           catch22_DN_HistogramMode_10 0.08000000 0.05018576</span></span>
-<span><span class="co">#&gt; 7                            catch22_DN_HistogramMode_5 0.10222222 0.04427376</span></span>
-<span><span class="co">#&gt; 8                 catch22_DN_OutlierInclude_n_001_mdrmd 0.09777778 0.07244055</span></span>
-<span><span class="co">#&gt; 9                 catch22_DN_OutlierInclude_p_001_mdrmd 0.09777778 0.07244055</span></span>
-<span><span class="co">#&gt; 10                  catch22_FC_LocalSimple_mean1_taurat 0.47555556 0.43837067</span></span>
-<span><span class="co">#&gt; 11                    catch22_FC_LocalSimple_mean3_stde 0.56444444 0.53910721</span></span>
-<span><span class="co">#&gt; 12      catch22_IN_AutoMutualInfoStats_40_gaussian_fmmi 0.19111111 0.15740944</span></span>
-<span><span class="co">#&gt; 13                                 catch22_MD_pNN_pnn40 0.21777778 0.17503248</span></span>
-<span><span class="co">#&gt; 14                    catch22_PD_PeriodicityWang_th0_01 0.26222222 0.22246990</span></span>
-<span><span class="co">#&gt; 15             catch22_SB_BinaryStats_diff_longstretch0 0.21777778 0.15414302</span></span>
-<span><span class="co">#&gt; 16             catch22_SB_BinaryStats_mean_longstretch1 0.30666667 0.28807422</span></span>
-<span><span class="co">#&gt; 17                    catch22_SB_MotifThree_quantile_hh 0.39555556 0.34737893</span></span>
-<span><span class="co">#&gt; 18 catch22_SB_TransitionMatrix_quantile_3_ac_sumdiagcov 0.49333333 0.46435910</span></span>
-<span><span class="co">#&gt; 19       catch22_SC_FluctAnal_2_dfa_50_1_2_logi_prop_r1 0.14222222 0.09614124</span></span>
-<span><span class="co">#&gt; 20  catch22_SC_FluctAnal_2_rsrangefit_50_1_logi_prop_r1 0.31111111 0.28389456</span></span>
-<span><span class="co">#&gt; 21                    catch22_SP_Summaries_fft_area_5_1 0.68888889 0.65039887</span></span>
-<span><span class="co">#&gt; 22                       catch22_SP_Summaries_fft_wq_50 0.46222222 0.39667608</span></span>
+<span><span class="co">#&gt;                                                  names     .mean    .lower</span></span>
+<span><span class="co">#&gt; 1         catch22_CO_Embed2_Dist_tau_d_expfit_meandiff 0.5208333 0.4677185</span></span>
+<span><span class="co">#&gt; 2                                    catch22_CO_f1ecac 0.5375000 0.4923344</span></span>
+<span><span class="co">#&gt; 3                               catch22_CO_FirstMin_ac 0.5166667 0.4367905</span></span>
+<span><span class="co">#&gt; 4                     catch22_CO_HistogramAMI_even_2_5 0.4458333 0.4001898</span></span>
+<span><span class="co">#&gt; 5                                catch22_CO_trev_1_num 0.2458333 0.2365164</span></span>
+<span><span class="co">#&gt; 6                          catch22_DN_HistogramMode_10 0.1708333 0.1307596</span></span>
+<span><span class="co">#&gt; 7                           catch22_DN_HistogramMode_5 0.1916667 0.1284760</span></span>
+<span><span class="co">#&gt; 8                catch22_DN_OutlierInclude_n_001_mdrmd 0.2083333 0.1594748</span></span>
+<span><span class="co">#&gt; 9                catch22_DN_OutlierInclude_p_001_mdrmd 0.2666667 0.2573497</span></span>
+<span><span class="co">#&gt; 10              catch22_FC_LocalSimple_mean1_tauresrat 0.4625000 0.4224263</span></span>
+<span><span class="co">#&gt; 11                 catch22_FC_LocalSimple_mean3_stderr 0.6291667 0.6117362</span></span>
+<span><span class="co">#&gt; 12     catch22_IN_AutoMutualInfoStats_40_gaussian_fmmi 0.4041667 0.3459823</span></span>
+<span><span class="co">#&gt; 13                        catch22_MD_hrv_classic_pnn40 0.3375000 0.3002322</span></span>
+<span><span class="co">#&gt; 14                   catch22_PD_PeriodicityWang_th0_01 0.3666667 0.3187047</span></span>
+<span><span class="co">#&gt; 15            catch22_SB_BinaryStats_diff_longstretch0 0.3875000 0.3418565</span></span>
+<span><span class="co">#&gt; 16            catch22_SB_BinaryStats_mean_longstretch1 0.5000000 0.4852686</span></span>
+<span><span class="co">#&gt; 17                   catch22_SB_MotifThree_quantile_hh 0.5875000 0.5565992</span></span>
+<span><span class="co">#&gt; 18          catch22_SB_TransitionMatrix_3ac_sumdiagcov 0.3916667 0.3688449</span></span>
+<span><span class="co">#&gt; 19      catch22_SC_FluctAnal_2_dfa_50_1_2_logi_prop_r1 0.1708333 0.1307596</span></span>
+<span><span class="co">#&gt; 20 catch22_SC_FluctAnal_2_rsrangefit_50_1_logi_prop_r1 0.2833333 0.2646994</span></span>
+<span><span class="co">#&gt; 21            catch22_SP_Summaries_welch_rect_area_5_1 0.6875000 0.6458333</span></span>
+<span><span class="co">#&gt; 22            catch22_SP_Summaries_welch_rect_centroid 0.6458333 0.5869078</span></span>
 <span><span class="co">#&gt;       .upper</span></span>
-<span><span class="co">#&gt; 1  0.5583009</span></span>
-<span><span class="co">#&gt; 2  0.3555556</span></span>
-<span><span class="co">#&gt; 3  0.3425909</span></span>
-<span><span class="co">#&gt; 4  0.3675595</span></span>
-<span><span class="co">#&gt; 5  0.1621210</span></span>
-<span><span class="co">#&gt; 6  0.1098142</span></span>
-<span><span class="co">#&gt; 7  0.1601707</span></span>
-<span><span class="co">#&gt; 8  0.1231150</span></span>
-<span><span class="co">#&gt; 9  0.1231150</span></span>
-<span><span class="co">#&gt; 10 0.5127404</span></span>
-<span><span class="co">#&gt; 11 0.5897817</span></span>
-<span><span class="co">#&gt; 12 0.2248128</span></span>
-<span><span class="co">#&gt; 13 0.2605231</span></span>
-<span><span class="co">#&gt; 14 0.3019745</span></span>
-<span><span class="co">#&gt; 15 0.2814125</span></span>
-<span><span class="co">#&gt; 16 0.3252591</span></span>
-<span><span class="co">#&gt; 17 0.4437322</span></span>
-<span><span class="co">#&gt; 18 0.5223076</span></span>
-<span><span class="co">#&gt; 19 0.1883032</span></span>
-<span><span class="co">#&gt; 20 0.3383277</span></span>
-<span><span class="co">#&gt; 21 0.7273789</span></span>
-<span><span class="co">#&gt; 22 0.5277684</span></span></code></pre></div>
+<span><span class="co">#&gt; 1  0.5739481</span></span>
+<span><span class="co">#&gt; 2  0.5826656</span></span>
+<span><span class="co">#&gt; 3  0.5965429</span></span>
+<span><span class="co">#&gt; 4  0.4914769</span></span>
+<span><span class="co">#&gt; 5  0.2551503</span></span>
+<span><span class="co">#&gt; 6  0.2109071</span></span>
+<span><span class="co">#&gt; 7  0.2548573</span></span>
+<span><span class="co">#&gt; 8  0.2571918</span></span>
+<span><span class="co">#&gt; 9  0.2759836</span></span>
+<span><span class="co">#&gt; 10 0.5025737</span></span>
+<span><span class="co">#&gt; 11 0.6465971</span></span>
+<span><span class="co">#&gt; 12 0.4623510</span></span>
+<span><span class="co">#&gt; 13 0.3747678</span></span>
+<span><span class="co">#&gt; 14 0.4146286</span></span>
+<span><span class="co">#&gt; 15 0.4331435</span></span>
+<span><span class="co">#&gt; 16 0.5147314</span></span>
+<span><span class="co">#&gt; 17 0.6184008</span></span>
+<span><span class="co">#&gt; 18 0.4144884</span></span>
+<span><span class="co">#&gt; 19 0.2109071</span></span>
+<span><span class="co">#&gt; 20 0.3019672</span></span>
+<span><span class="co">#&gt; 21 0.7291667</span></span>
+<span><span class="co">#&gt; 22 0.7047589</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="multi-feature">Multi-feature<a class="anchor" aria-label="anchor" href="#multi-feature"></a>
@@ -752,7 +777,7 @@ to set <code>by_set = FALSE</code> manually):</p>
 also use <code>classify</code> to compare them at the set level through
 the <code>by_set</code> argument. Let’s try both <code>catch22</code>
 and a custom set of just mean and standard deviation:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">feature_matrix2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://hendersontrent.github.io/theft/reference/calculate_features.html" class="external-link">calculate_features</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">simData</span>, </span>
 <span>                                      feature_set <span class="op">=</span> <span class="st">"catch22"</span>,</span>
 <span>                                      features <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"mean"</span> <span class="op">=</span> <span class="va">mean</span>, <span class="st">"sd"</span> <span class="op">=</span> <span class="va">sd</span><span class="op">)</span>,</span>
@@ -767,40 +792,40 @@ and a custom set of just mean and standard deviation:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">set_classifiers</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $TrainTestSizes</span></span>
 <span><span class="co">#&gt; train_size  test_size </span></span>
-<span><span class="co">#&gt;        135         45 </span></span>
+<span><span class="co">#&gt;        132         48 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $ClassificationResults</span></span>
 <span><span class="co">#&gt;    model_type resample   accuracy mean_precision mean_recall mean_f1_score</span></span>
-<span><span class="co">#&gt; 1        Main        1 0.82222222    0.875000000  0.84490741   0.850427350</span></span>
-<span><span class="co">#&gt; 2        Main        2 0.88888889    0.908333333  0.90740741   0.907120743</span></span>
-<span><span class="co">#&gt; 3        Main        3 0.75555556    0.807407407  0.79398148   0.799805068</span></span>
-<span><span class="co">#&gt; 4        Main        4 0.84444444    0.883838384  0.86574074   0.870634921</span></span>
-<span><span class="co">#&gt; 5        Main        5 0.84444444    0.875000000  0.87037037   0.866666667</span></span>
-<span><span class="co">#&gt; 6        Null        1 0.08888889    0.083333333  0.11851852   0.093650794</span></span>
-<span><span class="co">#&gt; 7        Null        2 0.06666667    0.032428356  0.09259259   0.046474359</span></span>
-<span><span class="co">#&gt; 8        Null        3 0.11111111    0.154487179  0.09154040   0.108669109</span></span>
-<span><span class="co">#&gt; 9        Null        4 0.22222222    0.301136364  0.22070707   0.231676004</span></span>
-<span><span class="co">#&gt; 10       Null        5 0.17777778    0.143452381  0.14036195   0.136243619</span></span>
-<span><span class="co">#&gt; 11       Main        1 0.57777778    0.589655958  0.68518519   0.615432099</span></span>
-<span><span class="co">#&gt; 12       Main        2 0.53333333    0.551656920  0.64814815   0.580246914</span></span>
-<span><span class="co">#&gt; 13       Main        3 0.51111111    0.532675439  0.62962963   0.561097733</span></span>
-<span><span class="co">#&gt; 14       Main        4 0.57777778    0.589655958  0.68518519   0.615432099</span></span>
-<span><span class="co">#&gt; 15       Main        5 0.53333333    0.566666667  0.61111111   0.557142857</span></span>
-<span><span class="co">#&gt; 16       Null        1 0.11111111    0.119047619  0.16666667   0.138888889</span></span>
-<span><span class="co">#&gt; 17       Null        2 0.26666667    0.103040541  0.33333333   0.156126482</span></span>
-<span><span class="co">#&gt; 18       Null        3 0.06666667    0.125000000  0.10000000   0.111111111</span></span>
-<span><span class="co">#&gt; 19       Null        4 0.02222222    0.003875969  0.05555556   0.007246377</span></span>
-<span><span class="co">#&gt; 20       Null        5 0.00000000    0.000000000  0.00000000   0.000000000</span></span>
-<span><span class="co">#&gt; 21       Main        1 0.71111111    0.724537037  0.73750000   0.729736086</span></span>
-<span><span class="co">#&gt; 22       Main        2 0.75555556    0.768849206  0.77916667   0.771431419</span></span>
-<span><span class="co">#&gt; 23       Main        3 0.57777778    0.671794872  0.59444444   0.616604643</span></span>
-<span><span class="co">#&gt; 24       Main        4 0.73333333    0.762265512  0.77083333   0.757936508</span></span>
-<span><span class="co">#&gt; 25       Main        5 0.75555556    0.772222222  0.78148148   0.758856683</span></span>
-<span><span class="co">#&gt; 26       Null        1 0.13333333    0.142676768  0.15787037   0.132018717</span></span>
-<span><span class="co">#&gt; 27       Null        2 0.11111111    0.100396825  0.14444444   0.106361231</span></span>
-<span><span class="co">#&gt; 28       Null        3 0.11111111    0.113888889  0.09154040   0.099206349</span></span>
-<span><span class="co">#&gt; 29       Null        4 0.24444444    0.337373737  0.26376263   0.234858197</span></span>
-<span><span class="co">#&gt; 30       Null        5 0.17777778    0.139898990  0.13699495   0.137301587</span></span>
+<span><span class="co">#&gt; 1        Main        1 0.87500000     0.87500000  0.87500000    0.87500000</span></span>
+<span><span class="co">#&gt; 2        Main        2 0.85416667     0.86868687  0.85416667    0.85605681</span></span>
+<span><span class="co">#&gt; 3        Main        3 0.89583333     0.90606061  0.89583333    0.89203779</span></span>
+<span><span class="co">#&gt; 4        Main        4 0.85416667     0.86190476  0.85416667    0.85555556</span></span>
+<span><span class="co">#&gt; 5        Main        5 0.91666667     0.92222222  0.91666667    0.91534392</span></span>
+<span><span class="co">#&gt; 6        Null        1 0.20833333     0.19095719  0.20833333    0.19772962</span></span>
+<span><span class="co">#&gt; 7        Null        2 0.08333333     0.11309524  0.08333333    0.09444444</span></span>
+<span><span class="co">#&gt; 8        Null        3 0.18750000     0.19017094  0.18750000    0.17619048</span></span>
+<span><span class="co">#&gt; 9        Null        4 0.33333333     0.32777778  0.33333333    0.32419977</span></span>
+<span><span class="co">#&gt; 10       Null        5 0.22916667     0.24212963  0.22916667    0.22704248</span></span>
+<span><span class="co">#&gt; 11       Main        1 0.81250000     0.80909091  0.81250000    0.80566802</span></span>
+<span><span class="co">#&gt; 12       Main        2 0.70833333     0.70899471  0.70833333    0.70718954</span></span>
+<span><span class="co">#&gt; 13       Main        3 0.83333333     0.84900285  0.83333333    0.81746881</span></span>
+<span><span class="co">#&gt; 14       Main        4 0.81250000     0.81216931  0.81250000    0.81176471</span></span>
+<span><span class="co">#&gt; 15       Main        5 0.70833333     0.69360269  0.70833333    0.69838321</span></span>
+<span><span class="co">#&gt; 16       Null        1 0.33333333     0.18981481  0.33333333    0.22352941</span></span>
+<span><span class="co">#&gt; 17       Null        2 0.16666667     0.04166667  0.16666667    0.06666667</span></span>
+<span><span class="co">#&gt; 18       Null        3 0.20833333     0.20833333  0.20833333    0.13333333</span></span>
+<span><span class="co">#&gt; 19       Null        4 0.25000000     0.20833333  0.25000000    0.17777778</span></span>
+<span><span class="co">#&gt; 20       Null        5 0.16666667     0.04166667  0.16666667    0.06666667</span></span>
+<span><span class="co">#&gt; 21       Main        1 0.72916667     0.73842593  0.72916667    0.73126751</span></span>
+<span><span class="co">#&gt; 22       Main        2 0.83333333     0.84785354  0.83333333    0.83522348</span></span>
+<span><span class="co">#&gt; 23       Main        3 0.81250000     0.82900433  0.81250000    0.81637427</span></span>
+<span><span class="co">#&gt; 24       Main        4 0.83333333     0.84107143  0.83333333    0.83472222</span></span>
+<span><span class="co">#&gt; 25       Main        5 0.83333333     0.83549784  0.83333333    0.82923977</span></span>
+<span><span class="co">#&gt; 26       Null        1 0.18750000     0.15791246  0.18750000    0.16805589</span></span>
+<span><span class="co">#&gt; 27       Null        2 0.10416667     0.10317460  0.10416667    0.10326797</span></span>
+<span><span class="co">#&gt; 28       Null        3 0.14583333     0.15505051  0.14583333    0.14526701</span></span>
+<span><span class="co">#&gt; 29       Null        4 0.25000000     0.21780627  0.25000000    0.22704637</span></span>
+<span><span class="co">#&gt; 30       Null        5 0.20833333     0.15719697  0.20833333    0.17872807</span></span>
 <span><span class="co">#&gt;     feature_set</span></span>
 <span><span class="co">#&gt; 1  All features</span></span>
 <span><span class="co">#&gt; 2  All features</span></span>
@@ -832,19 +857,17 @@ and a custom set of just mean and standard deviation:</p>
 <span><span class="co">#&gt; 28      catch22</span></span>
 <span><span class="co">#&gt; 29      catch22</span></span>
 <span><span class="co">#&gt; 30      catch22</span></span></code></pre></div>
-<p>Note that <code>classify</code> constructs a set of
+<p>Note that <code>add_all_features = TRUE</code> adds a set of
 <code>"All features"</code> (i.e., all features across all computed
-sets) automatically when
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">&gt;2</annotation></semantics></math>
-unique feature sets are detected in the feature data. Since
-<code>interval</code> returns an S3 object, we can use the
-<code>plot</code> generic to automatically draw a useful visual
-summary:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+sets) to the comparison, as long as there are at least two unique
+feature sets in the feature data. Since <code>interval</code> returns an
+S3 object, we can use the <code>plot</code> generic to automatically
+draw a useful visual summary:</p>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">interval_calcs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/interval.html">interval</a></span><span class="op">(</span><span class="va">set_classifiers</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">interval_calcs</span><span class="op">)</span></span></code></pre></div>
-<p><img src="theftdlc_files/figure-html/unnamed-chunk-22-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
+<p><img src="theftdlc_files/figure-html/unnamed-chunk-23-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
 </div>
 </div>
 <div class="section level2">
@@ -873,7 +896,7 @@ rescaling/normalising method to apply. Can be one of
 </li>
 <li>
 <code>unit_int</code>—Boolean whether to rescale into unit interval
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,1]</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,1]</annotation></semantics></math>
 after applying normalisation method. Defaults to <code>FALSE</code>
 </li>
 <li>
@@ -897,8 +920,8 @@ feature matrix</li>
 <code>"feature"</code> or <code>"sample"</code>. <code>"feature"</code>
 removes all features that produced any <code>NAs</code> in any sample,
 keeping the number of samples the same. <code>"sample"</code> omits all
-samples that produced at least one <code>NA</code>. Defaults to
-<code>"feature"</code>
+samples that produced at least one <code>NA</code>. Infinite values are
+treated as <code>NAs</code>. Defaults to <code>"feature"</code>
 </li>
 <li>
 <code>seed</code>—integer to fix R’s random number generator to
@@ -925,11 +948,11 @@ algorithm</li>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-means
 model with <code>k = 6</code> (since <code><a href="https://hendersontrent.github.io/theft/reference/simData.html" class="external-link">theft::simData</a></code>
 contains data for six different temporal processes):</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">feature_clusters</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cluster.html">cluster</a></span><span class="op">(</span><span class="va">feature_matrix</span>, k <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span></code></pre></div>
 <p>From here, it’s easy to do any further analysis or data
 visualisation:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">feature_clusters</span><span class="op">$</span><span class="va">Data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">names</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DN_HistogramMode_5"</span>,</span>
 <span>                               <span class="st">"CO_FirstMin_ac"</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
@@ -947,7 +970,7 @@ visualisation:</p>
 <span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_bw</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span>,</span>
 <span>                   panel.grid.minor <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="theftdlc_files/figure-html/unnamed-chunk-24-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
+<p><img src="theftdlc_files/figure-html/unnamed-chunk-25-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="feature-selection">Feature selection<a class="anchor" aria-label="anchor" href="#feature-selection"></a>
@@ -964,9 +987,10 @@ only possible if <code>calculate_features</code> has a
 <code>shrink</code> finds the time-series features whose coefficients
 are non-zero, and for the multinomial case (i.e.,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">&gt;2</annotation></semantics></math>
-groups) <code>shrink</code> finds the time-series features who are
-non-zero across all group distinctions. <code>shrink</code> only takes
-four arguments and returns a <code>feature_calculations</code> object
+groups) <code>shrink</code> finds the time-series features whose
+coefficients are non-zero for at least one group (or for every group,
+depending on <code>threshold</code>). <code>shrink</code> only takes
+five arguments and returns a <code>feature_calculations</code> object
 that can be used with all of <code>theftdlc</code>, just like
 <code>calculate_features</code>:</p>
 <ol style="list-style-type: decimal">
@@ -985,24 +1009,28 @@ Defaults to <code>"one"</code> for less aggressive filtering</li>
 lambda plot for the CV model. Defaults to <code>FALSE</code>
 </li>
 <li>
+<code>seed</code> — integer to fix R’s random number generator to
+ensure reproducibility, as the cross-validation folds are random.
+Defaults to <code>123</code>
+</li>
+<li>
 <code>...</code> — additional arguments that are passed to
 <code><a href="https://glmnet.stanford.edu/reference/cv.glmnet.html" class="external-link">glmnet::cv.glmnet</a></code> to control the model fitting process</li>
 </ol>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">feature_matrix_red</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/shrink.html">shrink</a></span><span class="op">(</span><span class="va">feature_matrix</span>, plot <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="theftdlc_files/figure-html/unnamed-chunk-25-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
+<p><img src="theftdlc_files/figure-html/unnamed-chunk-26-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
 <p>We can then compare the number of features between our original set
 and the reduced feature set:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">feature_matrix</span><span class="op">$</span><span class="va">names</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 22</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">feature_matrix_red</span><span class="op">$</span><span class="va">names</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 16</span></span></code></pre></div>
-<p>We see that the selection process retained only
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4</mn><annotation encoding="application/x-tex">4</annotation></semantics></math>
-features. Note that this process is far more useful in higher
-dimensional cases, such as when features from all six sets in
-<code>theft</code> are calculated.</p>
+<span><span class="co">#&gt; [1] 15</span></span></code></pre></div>
+<p>We see that the selection process retained 15 of the 22 features.
+Note that this process is far more useful in higher dimensional cases,
+such as when features from all six sets in <code>theft</code> are
+calculated.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -1015,7 +1043,7 @@ dimensional cases, such as when features from all six sets in
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

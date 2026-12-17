@@ -16,7 +16,8 @@ classify(
   filter_duplicates = FALSE,
   add_all_features = FALSE,
   n_workers = 1,
-  seed = 123
+  seed = 123,
+  predictor = NULL
 )
 
 tsfeature_classifier(
@@ -30,17 +31,18 @@ tsfeature_classifier(
   filter_duplicates = FALSE,
   add_all_features = FALSE,
   n_workers = 1,
-  seed = 123
+  seed = 123,
+  predictor = NULL
 )
 }
 \arguments{
 \item{data}{\code{feature_calculations} object containing the raw feature matrix produced by \code{theft::calculate_features}}
 
-\item{tt_labels}{\code{data.frame} containing data with two columns: an \code{id} column that aligns with the id column in \code{data} and a column for train-test designation of each id named \code{set_split} where entries are \code{"Train"} or \code{"Test"}. Defaults to \code{NULL}. If \code{tt_labels = NULL}, labels will be created by constructing a new train-test split using `train_size`}
+\item{tt_labels}{\code{data.frame} containing data with two columns: an \code{id} column that aligns with the id column in \code{data} and a column for train-test designation of each id named \code{set_split} where entries are \code{"Train"} or \code{"Test"}. Every class must have at least one \code{"Train"} entry. Defaults to \code{NULL}. If \code{tt_labels = NULL}, labels will be created by constructing a new train-test split using \code{train_size}}
 
-\item{classifier}{\code{function} specifying the classifier to fit. Should be a function with 2 arguments: \code{formula} and \code{data} containing a classifier compatible with R's \code{predict} functionality. Please note that \code{classify} z-scores data prior to modelling using the train set's information so disabling default scaling if your function uses it is recommended. Defaults to \code{NULL} which means the following linear SVM is fit: \code{classifier = function(formula, data){mod <- e1071::svm(formula, data = data, kernel = "linear", scale = FALSE, probability = TRUE)}}}
+\item{classifier}{\code{function} specifying the classifier to fit. Should be a function with 2 arguments: \code{formula} and \code{data} that returns a fitted model. If R's \code{predict} does not return class labels for that model, use \code{predictor} to specify how to get them. Please note that \code{classify} z-scores data prior to modelling using the train set's information so disabling default scaling if your function uses it is recommended. Defaults to \code{NULL} which means the following linear SVM is fit: \code{classifier = function(formula, data){e1071::svm(formula, data = data, kernel = "linear", scale = FALSE, probability = FALSE, fitted = FALSE)}}}
 
-\item{train_size}{\code{numeric} denoting the proportion of samples to use in the training set. Defaults to \code{0.75}}
+\item{train_size}{\code{numeric} denoting the proportion of samples to use in the training set. The split is stratified, so this proportion is applied to each class (to the nearest whole sample). Only used if \code{tt_labels = NULL}. Defaults to \code{0.75}}
 
 \item{n_resamples}{\code{integer} denoting the number of resamples to calculate. Defaults to \code{30}}
 
@@ -52,12 +54,14 @@ tsfeature_classifier(
 
 \item{add_all_features}{\code{Boolean} denoting whether to construct a composite set of all features to use as a comparison. Only applicable if \code{by_set = TRUE}. Defaults to \code{FALSE}}
 
-\item{n_workers}{\code{integer} denoting the number of parallel processes to use. Likely only beneficial for smaller datasets. Defaults to \code{1} for serial processing}
+\item{n_workers}{\code{integer} denoting the number of parallel processes to use. Likely only beneficial when the classifier is slow to fit, as there is a cost to starting each process and sending it the data. Defaults to \code{1} for serial processing}
 
 \item{seed}{\code{integer} to fix R's random number generator to ensure reproducibility. Defaults to \code{123}}
+
+\item{predictor}{\code{function} specifying how to get class labels from a fitted classifier. Should be a function with 2 arguments: the model returned by \code{classifier} and a \code{data.frame} of test set features (which does not contain the true class labels). It should return one class label per row. Only needed for classifiers where \code{predict(model, newdata = newdata)} returns something other than class labels, such as probabilities. Defaults to \code{NULL} which means \code{stats::predict} is used}
 }
 \value{
-\code{list} containing a named \code{vector} of train-test set sizes, and a \code{data.frame} of classification performance results
+\code{list} containing a named \code{vector} of train-test set sizes, and a \code{data.frame} of classification performance results. Features are removed prior to modelling if they have any missing or infinite values (with a warning), or if they are constant in the train or test set of any resample (with a message)
 }
 \description{
 Fit classifiers using time-series features using a resample-based approach and get a fast understanding of performance
@@ -70,6 +74,14 @@ features <- theft::calculate_features(theft::simData,
   feature_set = "catch22")
 
 classifiers <- classify(features,
+  by_set = FALSE,
+  n_resamples = 3)
+
+# Use predictor for classifiers where predict does not return class labels
+
+classifiers_lda <- classify(features,
+  classifier = function(formula, data){MASS::lda(formula, data = data)},
+  predictor = function(model, newdata){predict(model, newdata)$class},
   by_set = FALSE,
   n_resamples = 3)
 
