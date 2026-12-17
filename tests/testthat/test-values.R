@@ -38,7 +38,7 @@ test_that("classify(by_set = TRUE) gives each set only its own features", {
   expect_true(list(paste0("quantiles_", c("q1", "q2"))) %in% got)
 })
 
-test_that("fit_models computes precision and recall from the right margins", {
+test_that("fit_model computes precision and recall from the right margins", {
 
   # Classifier with fixed predictions for the test set
 
@@ -50,10 +50,8 @@ test_that("fit_models computes precision and recall from the right margins", {
 
   train <- data.frame(group = factor(c("A", "A", "B", "B", "C", "C")), f1 = c(1, 2, 3, 4, 5, 6))
   test <- data.frame(group = factor(c("A", "A", "A", "B", "B", "C")), f1 = c(1, 2, 3, 4, 5, 6))
-  iters <- data.frame(seed = 1, feature_name = "f1")
 
-  res <- suppressMessages(theftdlc:::fit_models(list(list(Train = train, Test = test)), iters, 1,
-                                                is_null_run = FALSE, classifier = fixed))
+  res <- theftdlc:::fit_model(train, test, classifier = fixed)
 
   # Truth A: 2 of 3 predicted A; truth B: 1 of 2 predicted B; truth C: 1 of 1 predicted C.
   # Each class is predicted twice, with 2, 1, and 1 correct
@@ -98,6 +96,7 @@ test_that("compare_features uses the corrected resampled t-test with the train a
   out <- suppressMessages(compare_features(res, metric = "accuracy", by_set = TRUE, hypothesis = "pairwise"))
   expect_equal(out$t_statistic, t_expected)
   expect_equal(out$p.value, p_expected)
+  expect_equal(out$hypothesis, "setx == sety")
 
   dn <- cr$accuracy[cr$model_type == "Main" & cr$feature_set == "setx"] - cr$accuracy[cr$model_type == "Null" & cr$feature_set == "setx"]
   tn_expected <- mean(dn) / sqrt(stats::var(dn) * (1 / 30 + 25 / 75))
@@ -105,6 +104,7 @@ test_that("compare_features uses the corrected resampled t-test with the train a
   out_null <- suppressMessages(compare_features(res, metric = "accuracy", by_set = TRUE, hypothesis = "null"))
   expect_equal(out_null$t_statistic[out_null$feature_set == "setx"], tn_expected)
   expect_equal(out_null$p.value[out_null$feature_set == "setx"], 1 - stats::pt(tn_expected, 29))
+  expect_equal(out_null$hypothesis, c("setx == own null", "sety == own null"))
 })
 
 test_that("every metric and hypothesis combination of compare_features runs", {
@@ -124,17 +124,20 @@ test_that("every metric and hypothesis combination of compare_features runs", {
   }
 })
 
-test_that("interval(type = 'se') matches the two-sided t confidence interval", {
+test_that("interval(type = 'se') is a t confidence interval corrected for the overlap between resamples", {
 
   res <- fake_results()
   x <- res$ClassificationResults$accuracy[res$ClassificationResults$model_type == "Main" &
                                             res$ClassificationResults$feature_set == "setx"]
 
   out <- interval(res, metric = "accuracy", by_set = TRUE, type = "se", interval = 0.95)
-  ci <- stats::t.test(x, conf.level = 0.95)$conf.int
 
-  expect_equal(out$.lower[out$feature_set == "setx"], ci[1])
-  expect_equal(out$.upper[out$feature_set == "setx"], ci[2])
+  # Nadeau and Bengio (2003): SE = sqrt(var(x) * (1 / J + n_test / n_train))
+
+  width <- stats::qt(0.975, 29) * sqrt(stats::var(x) * (1 / 30 + 25 / 75))
+
+  expect_equal(out$.lower[out$feature_set == "setx"], mean(x) - width)
+  expect_equal(out$.upper[out$feature_set == "setx"], mean(x) + width)
 })
 
 test_that("project(low_dim_method = 'PCA') centers the data", {
@@ -187,10 +190,8 @@ test_that("shrink uses every class's coefficients in multiclass problems", {
   nonzero <- sapply(coefs, function(x){as.vector(x[-1, 1]) != 0})
   rownames(nonzero) <- names(vals)
 
-  set.seed(2)
-  one <- shrink(feats, threshold = "one")
-  set.seed(2)
-  all <- shrink(feats, threshold = "all")
+  one <- shrink(feats, threshold = "one", seed = 2)
+  all <- shrink(feats, threshold = "all", seed = 2)
 
   expect_equal(sort(unique(one$names)), sort(names(vals)[rowSums(nonzero) > 0]))
   expect_equal(sort(unique(all$names)), sort(names(vals)[rowSums(nonzero) == ncol(nonzero)]))

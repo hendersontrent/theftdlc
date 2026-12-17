@@ -2,20 +2,20 @@
 % Please edit documentation in R/find_good_features.R
 \name{find_good_features}
 \alias{find_good_features}
-\title{Helper function to find features in both train and test set that are "good"}
+\title{Helper function to find features that are "good" (i.e., have SD > 0) in both the train and test set of a resample}
 \usage{
-find_good_features(data, x)
+find_good_features(features, train_idx)
 }
 \arguments{
-\item{data}{\code{list} of \code{"Train"} and \code{"Test"} data}
+\item{features}{\code{list} of \code{numeric} vectors containing the values of each feature}
 
-\item{x}{\code{integer} denoting the resample index to operate on}
+\item{train_idx}{\code{integer} vector of row indices that make up the train set}
 }
 \value{
 \code{character} vector of "good" feature names
 }
 \description{
-Helper function to find features in both train and test set that are "good"
+Helper function to find features that are "good" (i.e., have SD > 0) in both the train and test set of a resample
 }
 \author{
 Trent Henderson

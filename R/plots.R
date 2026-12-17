@@ -1,3 +1,23 @@
+#' Helper function to colour classes using the Dark2 palette where possible
+#'
+#' The Dark2 palette has 8 colours, and any classes beyond that would be dropped from the plot. \code{ggplot2}'s
+#' default palette works for any number of classes, so it is left in place if there are more than 8.
+#'
+#' @importFrom ggplot2 scale_colour_brewer
+#' @param classes \code{vector} of class labels
+#' @param aesthetics \code{character} denoting the aesthetic to apply the palette to. Defaults to \code{"colour"}
+#' @return \code{ggplot2} scale, or \code{NULL} if there are too many classes
+#' @author Trent Henderson
+#'
+
+class_palette <- function(classes, aesthetics = "colour"){
+  if(length(unique(stats::na.omit(classes))) <= 8){
+    return(ggplot2::scale_colour_brewer(palette = "Dark2", aesthetics = aesthetics))
+  } else{
+    return(NULL)
+  }
+}
+
 #------------------------- feature_calculations object methods -------------------------
 
 #' Produce a plot for a feature_calculations object
@@ -41,6 +61,7 @@ plot.feature_calculations <- function(x, type = c("matrix", "cor", "violin", "bo
     #--------------- Calculate proportions ------------
 
     tmp <- x %>%
+      dplyr::mutate(names = paste0(.data$feature_set, "_", .data$names)) %>% # Keeps same-named features from different sets separate
       dplyr::mutate(quality = dplyr::case_when(
         is.na(.data$values)                               ~ "NaN",
         is.nan(.data$values)                              ~ "NaN",
@@ -102,7 +123,7 @@ plot.feature_calculations <- function(x, type = c("matrix", "cor", "violin", "bo
 
     data_id <- x %>%
       dplyr::select(c(.data$id, .data$names, .data$values, .data$feature_set)) %>%
-      tidyr::drop_na() %>%
+      dplyr::filter(is.finite(.data$values)) %>% # An infinite value would turn all values of that feature into NaN when normalising
       dplyr::mutate(names = paste0(.data$feature_set, "_", .data$names)) %>% # Catches errors when using all features across sets (i.e., there's duplicates)
       dplyr::select(-c(.data$feature_set)) %>%
       dplyr::group_by(.data$names) %>%
@@ -117,12 +138,22 @@ plot.feature_calculations <- function(x, type = c("matrix", "cor", "violin", "bo
 
     # Remove any columns with >50% NAs to prevent masses of rows getting dropped due to poor features
 
-    dat_filtered <- dat[, which(colMeans(!is.na(dat)) > 0.5)]
+    dat_filtered <- dat[, which(colMeans(!is.na(dat)) > 0.5), drop = FALSE]
 
-    # Drop any remaining rows with NAs
+    # Drop any remaining rows with NAs, unless that leaves nothing to plot. If so, drop the columns with NAs instead
 
-    dat_filtered <- dat_filtered %>%
-      tidyr::drop_na()
+    if(sum(stats::complete.cases(dat_filtered)) > 1){
+      dat_filtered <- dat_filtered %>%
+        tidyr::drop_na()
+    } else{
+      has_nas <- colSums(is.na(dat_filtered)) > 0
+      message(paste(sum(has_nas), "features omitted due to NAs, as every time series has at least one"))
+      dat_filtered <- dat_filtered[, !has_nas, drop = FALSE]
+    }
+
+    if(ncol(dat_filtered) < 2){
+      stop("At least 2 features without missing values are needed to draw a matrix plot.")
+    }
 
     row.order <- stats::hclust(stats::dist(dat_filtered, method = "euclidean"), method = clust_method)$order # Hierarchical cluster on rows
     col.order <- stats::hclust(stats::dist(t(dat_filtered), method = "euclidean"), method = clust_method)$order # Hierarchical cluster on columns
@@ -170,24 +201,13 @@ plot.feature_calculations <- function(x, type = c("matrix", "cor", "violin", "bo
 
     data_id <- x %>%
       dplyr::select(c(.data$id, .data$names, .data$values, .data$feature_set)) %>%
-      tidyr::drop_na() %>%
+      dplyr::filter(is.finite(.data$values)) %>%
       dplyr::mutate(names = paste0(.data$feature_set, "_", .data$names)) %>% # Catches errors when using all features across sets (i.e., there's duplicates)
       dplyr::select(-c(.data$feature_set))
 
     #------------- Data reshaping -------------------
 
-    features <- unique(data_id$names)
-
-    ids_to_keep <- data_id %>%
-      dplyr::group_by(.data$id) %>%
-      dplyr::summarise(counter = dplyr::n()) %>%
-      dplyr::ungroup() %>%
-      dplyr::filter(.data$counter == length(features))
-
-    ids_to_keep <- ids_to_keep$id
-
     cor_dat <- data_id %>%
-      dplyr::filter(.data$id %in% ids_to_keep) %>%
       tidyr::pivot_wider(id_cols = "id", names_from = "names", values_from = "values") %>%
       dplyr::select(-c(.data$id))
 
@@ -197,9 +217,28 @@ plot.feature_calculations <- function(x, type = c("matrix", "cor", "violin", "bo
 
     #--------- Correlation ----------
 
-    # Calculate correlations and take absolute
+    # Calculate correlations and take absolute. If there are missing values, each correlation uses all of the time series
+    # that have values for both features
 
-    result <- abs(stats::cor(cor_dat, method = cor_method))
+    use <- ifelse(anyNA(cor_dat), "pairwise.complete.obs", "everything")
+    result <- abs(suppressWarnings(stats::cor(cor_dat, method = cor_method, use = use)))
+
+    # Clustering needs every correlation, so drop the features that have the most undefined ones until none are left
+
+    n_before <- ncol(result)
+
+    while(anyNA(result)){
+      worst <- which.max(rowSums(is.na(result)))
+      result <- result[-worst, -worst, drop = FALSE]
+    }
+
+    if(ncol(result) < n_before){
+      message(paste(n_before - ncol(result), "features omitted as their correlations with other features are undefined"))
+    }
+
+    if(ncol(result) < 2){
+      stop("At least 2 features that vary and have values for the same time series are needed to draw a correlation plot.")
+    }
 
     #--------- Clustering -----------
 
@@ -233,7 +272,7 @@ plot.feature_calculations <- function(x, type = c("matrix", "cor", "violin", "bo
       ggplot2::theme(panel.grid = ggplot2::element_blank(),
                      legend.position = "bottom")
 
-    if(ncol(cor_dat) <= 20){
+    if(ncol(result) <= 20){
       p <- p +
         ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 90, hjust = 1))
     } else {
@@ -263,7 +302,7 @@ plot.feature_calculations <- function(x, type = c("matrix", "cor", "violin", "bo
         ggplot2::geom_point(position = ggplot2::position_jitter(w = 0.05), ...) +
         ggplot2::labs(x = "Class",
                       y = "Feature value") +
-        ggplot2::scale_colour_brewer(palette = "Dark2") +
+        class_palette(p$data$group) +
         ggplot2::theme_bw() +
         ggplot2::theme(legend.position = "none",
                        axis.text.x = ggplot2::element_text(angle = 90)) +
@@ -293,7 +332,7 @@ plot.feature_calculations <- function(x, type = c("matrix", "cor", "violin", "bo
         ggplot2::geom_boxplot(...) +
         ggplot2::labs(x = "Class",
                       y = "Feature value") +
-        ggplot2::scale_colour_brewer(palette = "Dark2") +
+        class_palette(p$data$group) +
         ggplot2::theme_bw() +
         ggplot2::theme(legend.position = "none",
                        axis.text.x = ggplot2::element_text(angle = 90)) +
@@ -376,7 +415,7 @@ plot.feature_projection <- function(x, show_covariance = TRUE, ...){
         p <- p +
           ggplot2::stat_ellipse(ggplot2::aes(x = .data$.fitted1, y = .data$.fitted2, fill = .data$group_id), geom = "polygon", alpha = 0.2) +
           ggplot2::guides(fill = "none") +
-          ggplot2::scale_fill_brewer(palette = "Dark2")
+          class_palette(fits$group_id, aesthetics = "fill")
       }
 
       if(nrow(fits) > 200){
@@ -392,7 +431,7 @@ plot.feature_projection <- function(x, show_covariance = TRUE, ...){
                       x = paste0("PC 1"," (", eigen_pc1, ")"),
                       y = paste0("PC 2"," (", eigen_pc2, ")"),
                       colour = NULL) +
-        ggplot2::scale_colour_brewer(palette = "Dark2") +
+        class_palette(fits$group_id) +
         ggplot2::theme_bw() +
         ggplot2::theme(panel.grid.minor = ggplot2::element_blank(),
                        legend.position = "bottom")
@@ -455,7 +494,7 @@ plot.feature_projection <- function(x, show_covariance = TRUE, ...){
         p <- p +
           ggplot2::stat_ellipse(ggplot2::aes(x = .data$.fitted1, y = .data$.fitted2, fill = .data$group_id), geom = "polygon", alpha = 0.2) +
           ggplot2::guides(fill = "none") +
-          ggplot2::scale_fill_brewer(palette = "Dark2")
+          class_palette(fits$group_id, aesthetics = "fill")
       }
 
       if(nrow(fits) > 200){
@@ -471,7 +510,7 @@ plot.feature_projection <- function(x, show_covariance = TRUE, ...){
                       x = "Dimension 1",
                       y = "Dimension 2",
                       colour = NULL) +
-        ggplot2::scale_colour_brewer(palette = "Dark2") +
+        class_palette(fits$group_id) +
         ggplot2::theme_bw() +
         ggplot2::theme(panel.grid.minor = ggplot2::element_blank(),
                        legend.position = "bottom")

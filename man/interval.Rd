@@ -30,7 +30,7 @@ calculate_interval(
 
 \item{by_set}{\code{Boolean} specifying whether to compute intervals for each feature set. Defaults to \code{TRUE}. If \code{FALSE}, the function will instead calculate intervals for each feature}
 
-\item{type}{\code{character} denoting whether to calculate a +/- SD interval with \code{"sd"}, confidence interval based off the t-distribution with \code{"se"}, or based on a quantile with \code{"quantile"}. Defaults to \code{"sd"}}
+\item{type}{\code{character} denoting whether to calculate a +/- SD interval with \code{"sd"}, confidence interval based off the t-distribution with \code{"se"} (using the same correction for overlap between resamples as \code{compare_features}), or based on a quantile with \code{"quantile"}. Defaults to \code{"sd"}}
 
 \item{interval}{\code{numeric} scalar denoting the width of the interval to calculate. Defaults to \code{1} if \code{type = "sd"} to produce a +/- 1 SD interval. Defaults to \code{0.95} if \code{type = "se"} or \code{type = "quantile"} for a 95 per cent interval}
 
@@ -59,6 +59,9 @@ interval(classifiers,
   type = "sd",
   interval = 1)
 
+}
+\references{
+Nadeau, C., and Bengio, Y. Inference for the Generalization Error. Machine Learning 52, (2003).
 }
 \author{
 Trent Henderson

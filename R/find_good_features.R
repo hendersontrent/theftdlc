@@ -1,52 +1,70 @@
-#' Helper function to find features in both train and test set that are "good"
+#' Helper function to find features that are "good" (i.e., have SD > 0) in both the train and test set of a resample
 #'
 #' @importFrom stats sd
 #'
-#' @param data \code{list} of \code{"Train"} and \code{"Test"} data
-#' @param x \code{integer} denoting the resample index to operate on
+#' @param features \code{list} of \code{numeric} vectors containing the values of each feature
+#' @param train_idx \code{integer} vector of row indices that make up the train set
 #' @return \code{character} vector of "good" feature names
 #' @author Trent Henderson
 #'
 
-find_good_features <- function(data, x){
+find_good_features <- function(features, train_idx){
 
-  # Do train set
+  # isTRUE means that features with missing values are not "good"
 
-  train_feats <- data[[x]]$Train %>%
-    dplyr::select(-c(.data$group)) %>%
-    dplyr::select_if(~ stats::sd(.) > 0) # Delete features with SD = 0
+  is_good <- vapply(features, function(x){
+    isTRUE(stats::sd(x[train_idx]) > 0) && isTRUE(stats::sd(x[-train_idx]) > 0)
+  }, logical(1))
 
-  train_feats <- colnames(train_feats)
-
-  # Do test set
-
-  test_feats <- data[[x]]$Test %>%
-    dplyr::select(-c(.data$group)) %>%
-    dplyr::select_if(~ sd(.) > 0) # Delete features with SD = 0
-
-  test_feats <- colnames(test_feats)
-
-  # Return consistent good values across both
-
-  vals <- unlist(list(train_feats, test_feats))
-  return(unique(vals[duplicated(vals)]))
+  return(names(features)[is_good])
 }
 
-#' Filter resample data sets according to good feature list
+#' Helper function to list every feature along with the set it belongs to
 #'
-#' @param data \code{list} of \code{"Train"} and \code{"Test"} data
-#' @param x \code{integer} denoting the resample index to operate on
-#' @param good_features \code{character} vector of good features to keep
-#' @return \code{list} of filtered train and test data
+#' @importFrom rlang .data
+#' @importFrom dplyr %>% distinct
+#'
+#' @param data \code{feature_calculations} object containing the raw feature matrix
+#' @return \code{data.frame} containing the name used for each feature in models (\code{"<set>_<feature>"}), its original name, and its set
 #' @author Trent Henderson
 #'
 
-filter_good_features <- function(data, x, good_features){
-  train_feats <- data[[x]]$Train
-  train_feats <- train_feats[append("group", good_features)]
-  test_feats <- data[[x]]$Test
-  test_feats <- test_feats[append("group", good_features)]
-  filtered_data <- list(train_feats, test_feats)
-  names(filtered_data) <- c("Train", "Test")
-  return(filtered_data)
+get_feature_info <- function(data){
+
+  info <- data %>%
+    dplyr::distinct(.data$feature_set, .data$names)
+
+  return(data.frame(names = paste0(info$feature_set, "_", info$names),
+                    original_names = as.character(info$names),
+                    feature_set = as.character(info$feature_set)))
+}
+
+#' Helper function to tell the user which features were removed prior to modelling and why
+#'
+#' @param data \code{feature_calculations} object containing the raw feature matrix of the cases that are used in modelling
+#' @param good_features \code{character} vector containing the names of features that were kept
+#' @return nothing. Called for its warning and message
+#' @author Trent Henderson
+#'
+
+report_dropped_features <- function(data, good_features){
+
+  n_usable <- tapply(is.finite(data$values), paste0(data$feature_set, "_", data$names), sum)
+  dropped <- n_usable[!names(n_usable) %in% good_features]
+  is_incomplete <- dropped < length(unique(data$id))
+
+  describe <- function(x, reason){
+    paste0(length(x), " of ", length(n_usable), " features removed due to ", reason, ": ",
+           paste(x[seq_len(min(10, length(x)))], collapse = ", "), ifelse(length(x) > 10, ", ...", ""))
+  }
+
+  # Missing values are a warning, as a message would be lost amongst those for model fitting
+
+  if(any(is_incomplete)){
+    warning(describe(names(dropped)[is_incomplete], reason = "missing or infinite values"), call. = FALSE)
+  }
+
+  if(any(!is_incomplete)){
+    message(describe(names(dropped)[!is_incomplete], reason = "being constant in the train or test set of at least one resample"), "\n")
+  }
 }

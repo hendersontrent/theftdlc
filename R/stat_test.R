@@ -22,15 +22,15 @@ stat_test <- function(data, iter_data, row_id, by_set = FALSE, hypothesis, metri
 
   # Filter input data
 
-  iter_filt <- iter_data[row_id, ]
+  iter_filt <- iter_data[row_id, , drop = FALSE]
 
   if(hypothesis == "null"){
     if(by_set){
       tmp_data <- data %>%
-        dplyr::filter(.data$feature_set == iter_filt)
+        dplyr::filter(.data$feature_set == iter_filt$feature_set)
     } else{
       tmp_data <- data %>%
-        dplyr::filter(.data$names == iter_filt)
+        dplyr::filter(.data$names == iter_filt$names)
     }
   } else{
     if(by_set){
@@ -49,30 +49,6 @@ stat_test <- function(data, iter_data, row_id, by_set = FALSE, hypothesis, metri
   # Select only relevant columns and rename for easier use later
 
   tmp_data <- select_stat_cols(data = tmp_data, by_set = by_set, metric = metric, hypothesis = hypothesis)
-
-  # Check for 0 variance
-
-  if(hypothesis == "null"){
-    if(by_set){
-      sd_check <- tmp_data %>%
-        dplyr::reframe(stddev = stats::sd(.data$mymetric, na.rm = TRUE),
-                         .by = c(.data$model_type, .data$feature_set))
-    } else{
-      sd_check <- tmp_data %>%
-        dplyr::reframe(stddev = stats::sd(.data$mymetric, na.rm = TRUE),
-                         .by = c(.data$model_type, .data$names))
-    }
-  } else{
-    if(by_set){
-      sd_check <- tmp_data %>%
-        dplyr::reframe(stddev = stats::sd(.data$mymetric, na.rm = TRUE),
-                       .by = c(.data$feature_set))
-    } else{
-      sd_check <- tmp_data %>%
-        dplyr::reframe(stddev = stats::sd(.data$mymetric, na.rm = TRUE),
-                       .by = c(.data$names))
-    }
-  }
 
   # Set up vectors
 
@@ -94,70 +70,49 @@ stat_test <- function(data, iter_data, row_id, by_set = FALSE, hypothesis, metri
   x_mean <- mean(x, na.rm = TRUE)
   y_mean <- mean(y, na.rm = TRUE)
 
-  # Do statistical test calculation
+  # Do statistical test calculation. The test only needs the differences to vary, so it is fine for either x or y
+  # to be constant (e.g., a feature that is always 100% accurate). The test is undefined if the differences are all
+  # the same, unless they are all 0 (which is no evidence of a difference). The tolerance is for rounding error
 
-  if(0 %in% sd_check$stddev){
-    if(hypothesis == "null"){
-      if(by_set){
-        outs <- data.frame(hypothesis = paste0(iter_filt, " != own null"),
-                           feature_set = iter_filt, metric = metric, set_mean = x_mean, null_mean = y_mean,
-                           t_statistic = NA, p.value = NA)
-      } else{
-        outs <- data.frame(hypothesis = paste0(iter_filt, " != own null"),
-                           names = iter_filt, original_names = gsub("^[^_]*_", "", iter_filt),
-                           feature_set = gsub("_.*", "\\1", iter_filt), metric = metric,
-                           feature_mean = x_mean, null_mean = y_mean,
-                           t_statistic = NA, p.value = NA)
-      }
+  d <- x - y
+  is_constant <- isTRUE(stats::sd(d, na.rm = TRUE) < 1e-10)
+
+  if(is_constant && abs(mean(d, na.rm = TRUE)) > 1e-10){
+    t_test <- data.frame(statistic = NA_real_, p.value = NA_real_)
+  } else if(is_constant){
+    t_test <- data.frame(statistic = 0, p.value = 1)
+  } else if(hypothesis == "null"){
+    t_test <- correctR::resampled_ttest(x = x, y = y, n = n_resamples, n1 = train_test_sizes[1], n2 = train_test_sizes[2],
+                                        tailed = "one", greater = "x")
+  } else{
+    t_test <- correctR::resampled_ttest(x = x, y = y, n = n_resamples, n1 = train_test_sizes[1], n2 = train_test_sizes[2])
+  }
+
+  # Produce final dataframe
+
+  if(hypothesis == "null"){
+    if(by_set){
+      outs <- data.frame(hypothesis = paste0(iter_filt$feature_set, " == own null"),
+                         feature_set = iter_filt$feature_set, metric = metric, set_mean = x_mean, null_mean = y_mean,
+                         t_statistic = t_test$statistic, p.value = t_test$p.value)
     } else{
-      if(by_set){
-        outs <- data.frame(hypothesis = paste0(iter_filt$method_a, " != ", iter_filt$method_b),
-                           feature_set_a = iter_filt$method_a, feature_set_b = iter_filt$method_b, metric = metric,
-                           set_a_mean = x_mean, set_b_mean = y_mean,
-                           t_statistic = NA, p.value = NA)
-      } else{
-        outs <- data.frame(hypothesis = paste0(iter_filt$names_a, " != ", iter_filt$names_b),
-                           names_a = iter_filt$names_a, names_b = iter_filt$names_b, metric = metric,
-                           names_a_mean = x_mean, names_b_mean = y_mean,
-                           t_statistic = NA, p.value = NA)
-      }
+      outs <- data.frame(hypothesis = paste0(iter_filt$names, " == own null"),
+                         names = iter_filt$names, original_names = iter_filt$original_names,
+                         feature_set = iter_filt$feature_set, metric = metric,
+                         feature_mean = x_mean, null_mean = y_mean,
+                         t_statistic = t_test$statistic, p.value = t_test$p.value)
     }
   } else{
-
-    if(hypothesis == "null"){
-      if(by_set){
-        t_test <- correctR::resampled_ttest(x = x, y = y, n = n_resamples, n1 = train_test_sizes[1], n2 = train_test_sizes[2],
-                                            tailed = "one", greater = "x")
-
-        outs <- data.frame(hypothesis = paste0(iter_filt, " != own null"),
-                           feature_set = iter_filt, metric = metric, set_mean = x_mean, null_mean = y_mean,
-                           t_statistic = t_test$statistic, p.value = t_test$p.value)
-      } else{
-        t_test <- correctR::resampled_ttest(x = x, y = y, n = n_resamples, n1 = train_test_sizes[1], n2 = train_test_sizes[2],
-                                            tailed = "one", greater = "x")
-
-        outs <- data.frame(hypothesis = paste0(iter_filt, " != own null"),
-                           names = iter_filt, original_names = gsub("^[^_]*_", "", iter_filt),
-                           feature_set = gsub("_.*", "\\1", iter_filt), metric = metric,
-                           feature_mean = x_mean, null_mean = y_mean,
-                           t_statistic = t_test$statistic, p.value = t_test$p.value)
-      }
+    if(by_set){
+      outs <- data.frame(hypothesis = paste0(iter_filt$method_a, " == ", iter_filt$method_b),
+                         feature_set_a = iter_filt$method_a, feature_set_b = iter_filt$method_b, metric = metric,
+                         set_a_mean = x_mean, set_b_mean = y_mean,
+                         t_statistic = t_test$statistic, p.value = t_test$p.value)
     } else{
-      if(by_set){
-        t_test <- correctR::resampled_ttest(x = x, y = y, n = n_resamples, n1 = train_test_sizes[1], n2 = train_test_sizes[2])
-
-        outs <- data.frame(hypothesis = paste0(iter_filt$method_a, " != ", iter_filt$method_b),
-                           feature_set_a = iter_filt$method_a, feature_set_b = iter_filt$method_b, metric = metric,
-                           set_a_mean = x_mean, set_b_mean = y_mean,
-                           t_statistic = t_test$statistic, p.value = t_test$p.value)
-      } else{
-        t_test <- correctR::resampled_ttest(x = x, y = y, n = n_resamples, n1 = train_test_sizes[1], n2 = train_test_sizes[2])
-
-        outs <- data.frame(hypothesis = paste0(iter_filt$names_a, " != ", iter_filt$names_b),
-                           names_a = iter_filt$names_a, names_b = iter_filt$names_b, metric = metric,
-                           names_a_mean = x_mean, names_b_mean = y_mean,
-                           t_statistic = t_test$statistic, p.value = t_test$p.value)
-      }
+      outs <- data.frame(hypothesis = paste0(iter_filt$names_a, " == ", iter_filt$names_b),
+                         names_a = iter_filt$names_a, names_b = iter_filt$names_b, metric = metric,
+                         names_a_mean = x_mean, names_b_mean = y_mean,
+                         t_statistic = t_test$statistic, p.value = t_test$p.value)
     }
   }
 

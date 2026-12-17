@@ -4,14 +4,16 @@
 \alias{shrink}
 \title{Use a cross validated penalized maximum likelihood generalized linear model to perform feature selection}
 \usage{
-shrink(data, threshold = c("one", "all"), plot = FALSE, ...)
+shrink(data, threshold = c("one", "all"), plot = FALSE, seed = 123, ...)
 }
 \arguments{
-\item{data}{\code{feature_calculations} object containing the raw feature matrix produced by \code{theft::calculate_features}}
+\item{data}{\code{feature_calculations} object containing the raw feature matrix produced by \code{theft::calculate_features}. Features with any missing or infinite values are removed (with a message) as \code{glmnet} can't use them}
 
 \item{threshold}{\code{character} denoting whether to retain features that have at least one non-zero coefficient \code{"one"} across all group levels or features that have non-zero coefficients across all group levels \code{"all"}. Applicable to multinomial case only. Defaults to \code{"one"} for less aggressive filtering}
 
 \item{plot}{\code{Boolean} whether to draw the misclassification error lambda plot for a \code{cv.glmnet} object. Defaults to \code{FALSE}}
+
+\item{seed}{\code{integer} to fix R's random number generator to ensure reproducibility, as cross validation folds are random. Defaults to \code{123}}
 
 \item{...}{arguments to be passed to \code{glmnet::cv.glmnet}}
 }
